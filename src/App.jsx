@@ -17,7 +17,15 @@ const FADE_IN_MS=625
 const FADE_OUT_MS=576
 const prehrajZvuk=url=>{ try{ const audio=new Audio(url); audio.play()?.catch(()=>{}) }catch{} }
 
-const gameAtom = atom(initialState())
+const SESSION_KEY='indiana-jones-ostrov-hra'
+function restoredState(){
+  try{
+    const raw=sessionStorage.getItem(SESSION_KEY)
+    if(raw){ const saved=JSON.parse(raw); if(saved&&saved.screen==='game'&&LOCATIONS[saved.loc]) return {...initialState(),...saved} }
+  }catch{}
+  return initialState()
+}
+const gameAtom = atom(restoredState())
 // modal: null | {kind:'menu',menuKind,title,options,index} | {kind:'message',text,followup}
 const modalAtom = atom(null)
 
@@ -31,6 +39,14 @@ const ICONS = [
 
 export function App(){
   const [game,setGame]=useAtom(gameAtom)
+  useEffect(()=>{
+    // Refresh stránky hru nezhodí na titulku: stav bežiacej hry drží
+    // sessionStorage (po zatvorení prehliadača sa zabudne, localStorage nie).
+    try{
+      if(game.screen==='game') sessionStorage.setItem(SESSION_KEY,JSON.stringify(game))
+      else sessionStorage.removeItem(SESSION_KEY)
+    }catch{}
+  },[game])
   const [modal,setModal]=useAtom(modalAtom)
   const headingRef=useRef(null)
   const typedRef=useRef(null)
@@ -186,14 +202,12 @@ export function App(){
         setGame(pending)
       }
       if(heldIds.length){
-        // 300 ms pauza po zatvorení objavného modálu, až potom objavené
-        // veci pribudnú do Vidíš:/Máš u seba: s fade-in – inak si človek
-        // animáciu nemusí všimnúť.
+        // Po OK je zmena stavu aj zoznam akcií aktuálny v tom istom
+        // okamihu – objavené veci sú hneď vo Vidíš:/Máš u seba: aj v menu,
+        // fade-in animácia beží nezávisle od toho.
         const ids=heldIds
-        setTimeout(()=>{
-          setHeldIds([])
-          startFadeIn(ids)
-        },300)
+        setHeldIds([])
+        startFadeIn(ids)
       }
     }
   }

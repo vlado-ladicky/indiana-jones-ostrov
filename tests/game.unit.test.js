@@ -505,3 +505,32 @@ describe('limity podľa preskúmania všetkých vecí',()=>{
     expect(s.steps).toBe(94); expect(STEP_LIMIT).toBe(120)
   })
 })
+
+describe('opravy 2026-12-17 večer',()=>{
+  it('zapnutá baterka odložená inde neodhalí ventil vo výklenku',()=>{
+    let s=start(); s.loc='oltar'; s.flags.baterkaOn=true; s.itemsAt.oaza=['baterka']
+    s=act(s,{type:'go',dir:'sever'})
+    expect(s.loc).toBe('vyklenok')
+    expect(s.itemsAt.vyklenok||[]).not.toContain('diamant2')
+    // baterka ležiaca v tej istej miestnosti svieti
+    let s2=start(); s2.loc='oltar'; s2.flags.baterkaOn=true; s2.itemsAt.vyklenok=['baterka']
+    s2=act(s2,{type:'go',dir:'sever'})
+    expect(s2.itemsAt.vyklenok).toContain('diamant2')
+  })
+  it('deferScene sa po kopaní neprenesie do ďalších akcií',()=>{
+    let s=start(); s.loc='oaza'; s.inventory=['lopata']
+    s=act(s,{type:'use',id:'lopata'}); expect(s.deferScene).toBe(true)
+    s=act(s,{type:'examine',id:'palma'}); expect(s.deferScene).toBe(false)
+  })
+  it('opis konca chodby rozlišuje rotor ležiaci / nesený',()=>{
+    let s=start(); s.loc='koniec'; s.flags.rotorUvolneny=true; s.flags.rotorVzaty=true
+    expect(locationText(s)).toMatch(/leží povolený/)
+    s.inventory=['diamant3']; s.itemsAt.koniec=[]
+    expect(locationText(s)).toMatch(/len skrutky/)
+  })
+  it('preskúmanie prototypu pripomenie rádiové vyzdvihnutie',()=>{
+    let s=start(); s.loc='oltar'
+    s=act(s,{type:'examine',id:'prototyp'})
+    expect(s.message).toMatch(/vyzdvihnutie/)
+  })
+})

@@ -177,8 +177,8 @@ export function locationText(s){
     return 'Hlavný diel prototypu sa postupne skladá späť, ale ešte nie je kompletný. Na severe závesy z pavučín, na západe chodba.'
   }
   if(s.loc==='vyklenok'){
+    if((s.itemsAt.vyklenok||[]).includes('diamant2')) return flashlightLightsHere(s)?'Lúč baterky pretne tmu a zachytí tlakový ventil medzi pavučinami. Presne taký, aký prototyp potrebuje.':'Tlakový ventil medzi pavučinami už poznáš. Presne taký, aký prototyp potrebuje.'
     if(s.flags.ventilVzaty) return 'Výklenok za pavučinami je už prázdny. Pavúky majú opäť celý priestor pre seba.'
-    if((s.itemsAt.vyklenok||[]).includes('diamant2')) return s.flags.baterkaOn?'Lúč baterky pretne tmu a zachytí tlakový ventil medzi pavučinami. Presne taký, aký prototyp potrebuje.':'Tlakový ventil medzi pavučinami už poznáš. Presne taký, aký prototyp potrebuje.'
     if(s.flags.baterkaDead) return 'Malý výklenok za pavučinami je čierny ako hrob. „Škoda, že mám vybitú baterku. Presne tu by sa zišla.“'
     if(s.inventory.includes('baterka')) return 'Malý výklenok za pavučinami je čierny ako hrob. „Niekde tu predsa musí byť niečo užitočné. Len keby tu tak bolo viac svetla...“'
     return 'Malý výklenok za pavučinami, taký tmavý, že v ňom bez svetla nič nenájdeš. Pavúky tu evidentne platia nájomné včas.'
@@ -193,13 +193,14 @@ export function locationText(s){
   if(s.loc==='prazdna'&&s.flags.alarm) return 'Prázdna miestnosť už nie je tichá. Cez stenu počuť poplach a kroky stráží, ktoré sa blížia. Toto nie je miesto na postávanie.'
   if(s.loc==='tabor'&&s.flags.alarm) return 'Dvor základne zapĺňa poplach. Hlasy z jedálne zmĺkli a čižmy za budovami sa rozbehli. Uniforma ti teraz kúpi len pár sekúnd.'
   if(s.loc==='koniec'){
+    if((s.itemsAt.koniec||[]).includes('diamant3')&&s.flags.rotorUvolneny) return 'Koniec chodby. Rotor turbíny leží povolený na zemi a čaká, kým ho vezmeš. Jediná cesta vedie späť do pary.'
     if(s.flags.rotorVzaty) return 'Koniec chodby. Po rotore zostali len skrutky a mastný odtlačok. Jediná cesta vedie späť do pary.'
     if(s.flags.rotorUvolneny) return 'Koniec chodby. Rotor turbíny je povolený a čaká, kým ho vezmeš. Jediná cesta vedie späť do pary.'
     return 'Koniec chodby. Rotor turbíny je pevne prišraubovaný k potrubiu. Rukou ho nepovolíš. Jediná cesta vedie späť do pary.'
   }
   if(s.loc==='komorka'){
+    if((s.itemsAt.komorka||[]).includes('diamant4')&&s.flags.diamantDole) return 'Malá komôrka s potrubiami a ventilmi. Regulátor peroxidu leží na zemi po stretnutí s bičom.'
     if(s.flags.regulatorVzaty) return 'Malá komôrka s potrubiami a ventilmi. Pri strope už nič kovové nevisí.'
-    if(s.flags.diamantDole) return 'Malá komôrka s potrubiami a ventilmi. Regulátor peroxidu leží na zemi po stretnutí s bičom.'
     return base
   }
   if(s.loc==='hrobka'&&s.screen==='win') return 'Prototyp zmizol pod hladinou a základňa zostala ďaleko za tebou. Spojenecký čln čaká na dohodnutých súradniciach.'
@@ -224,13 +225,16 @@ function startAlarm(s){
 }
 function die(s,msg){ s.screen='dead'; s.message=msg+' V Stredozemnom mori sa našli len trosky a klobúk, ktorý odmietol vysvetliť, čo sa stalo. Zaslúžená dovolenka sa ruší.'; return s }
 function capture(s,msg){ s.screen='dead'; s.endModal=true; s.deferScene=true; s.message=msg+' Oficiálne sa to nestalo: ostrov neexistuje, špión neexistuje a táto správa vlastne tiež nie.'; return s }
+export function flashlightLightsHere(s){
+  return !!s.flags?.baterkaOn&&(s.inventory.includes('baterka')||(s.itemsAt[s.loc]||[]).includes('baterka'))
+}
 function revealValve(s){
   if(s.flags.ventilVzaty||(s.itemsAt.vyklenok||[]).includes('diamant2')) return false
   ;(s.itemsAt.vyklenok??=[]).push('diamant2'); s.flags.ventilVideny=true; return true
 }
 
 function actInner(prev, action){
-  const s=clone(prev); s.message=''; s.followup=''; s.silent=false; s.flags??={}; s.itemsAt??={}; s.hidden??={}
+  const s=clone(prev); s.message=''; s.followup=''; s.silent=false; s.deferScene=false; s.endModal=false; s.flags??={}; s.itemsAt??={}; s.hidden??={}
   if(s.screen!=='game') return s
   const inPlane=s.loc==='lietadlo'||s.loc==='kabina'
   if(inPlane) s.planeActions++
@@ -268,7 +272,7 @@ function actInner(prev, action){
       s.flags.gateMessage=gateMessages[Math.min(s.flags.gateCount-1,gateMessages.length-1)]; s.silent=true
     }
     if(dest==='vyklenok'&&!s.flags.ventilVzaty&&!(s.itemsAt.vyklenok||[]).includes('diamant2')){
-      if(s.flags.baterkaOn&&revealValve(s)) s.message='Lúč baterky zachytí tlakový ventil medzi pavučinami. „Vedel som, že tu niečo je.“'
+      if(flashlightLightsHere(s)&&revealValve(s)) s.message='Lúč baterky zachytí tlakový ventil medzi pavučinami. „Vedel som, že tu niečo je.“'
       else if(s.flags.baterkaDead) s.message='„Škoda, že mám vybitú baterku. V tejto tme by sa zišla presne teraz.“'
       else if(s.inventory.includes('baterka')) s.message='„Niekde tu predsa musí byť niečo užitočné. Len keby tu tak bolo viac svetla...“'
       else s.message='Tma je tu taká hustá, že by sa dala krájať. Niečo tu možno je, len to nevidíš.'
@@ -329,7 +333,7 @@ function actInner(prev, action){
     if(s.flags.started){ s.message='Turbína už beží. Teraz sa ponoriť.'; return s }
     s.flags.started=true; startAlarm(s)
     s.message='Stlačíš štart. Walterova turbína naskočí, prototyp sa zachveje a nad tebou poplach zosilnie.'
-      +(s.flags.radio?' Spojenci vedia, kde ťa čakať.':' Niečo ti chýba: bez vysielačky nebude spojenecký čln vedieť, kde ťa hľadať.')
+      +(s.flags.radio?' Spojenci vedia, kde ťa čakať.':s.inventory.includes('radio')?' Niečo ti chýba: rádiostanicu máš pri sebe, ale spojencov si nekontaktoval, takže čln nebude vedieť, kde ťa hľadať.':' Niečo ti chýba: bez vysielačky nebude spojenecký čln vedieť, kde ťa hľadať.')
     return s
   }
 
@@ -352,7 +356,7 @@ function actInner(prev, action){
     if(action.id==='sedadla'){ const found=s.hidden.padak; s.message=found?'Prázdne sedadlá. Pod pilotným sedadlom záchranný padák nie je – s tým zjavne už vyskočil. Pod kopilotovým však niečo trčí.':'Prázdne sedadlá. Pod pilotným padák nebol a kopilotov si už našiel. Viac prekvapení tu neskrývam.'; if(found){ reveal(s,'padak',''); s.followup='Pod sedadlom kopilota si objavil padák. No aká to šťastná náhoda! Kopilot tu nikdy nebol – únosca letel sám, a keď motory zlyhali, vyskočil s vlastným padákom. Tento zostal tebe.' } }
     else if(action.id==='palma'){ const found=s.hidden.uniforma; s.message=s.flags.vchod?'Kokosová palma. Pod ňou odkrytý núdzový vchod a v jej tieni už nič ďalšie neskrýva. Aspoň dúfam.':'Kokosová palma. Na kokosy nedosiahneš, ale jej tieň vyzerá podozrivo upratane.'; if(found){ reveal(s,'uniforma',''); s.followup='V tieni palmy leží nemecká dôstojnícka uniforma. Niekto sa tu prezliekal narýchlo a uniformu tu nechal ako pozvánku.' } }
     else if(action.id==='auto'){ const found=s.hidden.bateria; s.message='Starý Mercedes, ktorý už asi nikam nepôjde. Kufor však vyzerá použiteľne.'; if(found){ reveal(s,'bateria',''); s.followup='V kufri je automobilová batéria. Auto nikam nepôjde, ale batéria ešte môže niečo rozbehnúť.' } }
-    else if(action.id==='prototyp') s.message=s.altar>=5?'Prototyp je kompletný. Walterova turbína čaká na štart a cesta dolu do ponorky je otvorená.':'Hlavný diel prototypu malej ponorky s Walterovou turbínou. Súčiastky ešte nie sú všetky zložené späť – chýbajúce nájdeš po bunkroch.'
+    else if(action.id==='prototyp') s.message=(s.altar>=5?'Prototyp je kompletný. Walterova turbína čaká na štart a cesta dolu do ponorky je otvorená.':'Hlavný diel prototypu malej ponorky s Walterovou turbínou. Súčiastky ešte nie sú všetky zložené späť – chýbajúce nájdeš po bunkroch.')+(s.flags.radio?' Spojenci vedia, kde ťa čakať.':s.inventory.includes('radio')?' „Ešte pred odplávaním musím rádiom dohodnúť so spojencami vyzdvihnutie, inak ma na mori nikto nenájde.“':' „A pred odplávaním treba rádiom dohodnúť so spojencami vyzdvihnutie, inak ma na mori nikto nenájde.“')
     else if(action.id==='vojak') s.message=s.worn?'Vojak na veži salutuje a tvári sa, že dôstojníkov pozná od pohľadu. Nechaj ho pri tom.':'Vojak na veži s puškou. Vyzerá, že strieľa skôr, než sa pýta. Bez uniformy sa k nemu radšej nepribližuj.'
     else if(action.id==='rozpis') s.message='Rozpis stráží: veliteľ je na inšpekcii, stráže sa striedajú a bunkre skontrolujú pri ďalšej obchôdzke. Inými slovami, základňa nebude spať večne – a po poplachu nebude čakať vôbec.'
     else if(action.id==='sipky') s.message='Nápis pri kostre: 1V2J1Z1S. Čísla a svetové strany. Niekto si cestu parou poznačil skôr, než sa v nej stratil.'

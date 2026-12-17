@@ -2,7 +2,7 @@ import { describe,it,expect,vi } from 'vitest'
 import { render,screen,fireEvent, waitFor } from '@testing-library/react'
 import { Provider } from 'jotai'
 import { App } from '../src/App.jsx'
-const setup=()=>render(<Provider><App/></Provider>)
+const setup=()=>{ sessionStorage.clear(); return render(<Provider><App/></Provider>) }
 const startAndWait=async()=>{
   fireEvent.click(screen.getByRole('button',{name:/Začať hru/}))
   expect(screen.getByRole('button',{name:'Choď'})).toBeEnabled()
@@ -59,9 +59,10 @@ describe('App integrácia – mobilné UI',{timeout:20000},()=>{
     await waitFor(()=>expect(screen.getByText(/objavil padák/)).toBeInTheDocument(),{timeout:3000})
     expect(document.querySelector('[data-testid=seen]')).not.toHaveTextContent('padák')
     fireEvent.click(screen.getByRole('button',{name:'OK'}))
-    // 300 ms pauza po zatvorení – padák ešte vo Vidíš nie je
-    expect(document.querySelector('[data-testid=seen]')).not.toHaveTextContent('padák')
-    await waitFor(()=>expect(document.querySelector('[data-testid=seen] .animate-fade-in-item')).toHaveTextContent('padák'))
+    // hneď po OK je padák vo Vidíš aj v menu Vezmi, fade-in beží nezávisle
+    expect(document.querySelector('[data-testid=seen] .animate-fade-in-item')).toHaveTextContent('padák')
+    fireEvent.click(screen.getByRole('button',{name:'Vezmi'}))
+    expect(screen.getByRole('button',{name:'padák'})).toBeInTheDocument()
   })
   it('po vzatí uniformy inventár píše „nemeckú uniformu“ a objav pod palmou čaká na zatvorenie modálu',async()=>{
     setup(); await startAndWait()
@@ -86,8 +87,7 @@ describe('App integrácia – mobilné UI',{timeout:20000},()=>{
     await waitFor(()=>expect(screen.getByText(/leží nemecká dôstojnícka uniforma/)).toBeInTheDocument(),{timeout:3000})
     expect(document.querySelector('[data-testid=seen]')).not.toHaveTextContent('nemeckú uniformu')
     await click('OK')
-    expect(document.querySelector('[data-testid=seen]')).not.toHaveTextContent('nemeckú uniformu')
-    await waitFor(()=>expect(document.querySelector('[data-testid=seen] .animate-fade-in-item')).toHaveTextContent('nemeckú uniformu'))
+    expect(document.querySelector('[data-testid=seen] .animate-fade-in-item')).toHaveTextContent('nemeckú uniformu')
     await click('Vezmi'); await click('nemeckú uniformu')
     await waitFor(()=>expect(document.querySelector('[data-testid=inventory]')).toHaveTextContent('Máš u seba: nemeckú uniformu, bič'))
     expect(document.querySelector('[data-testid=inventory]')).not.toHaveTextContent('nemecká uniforma')
