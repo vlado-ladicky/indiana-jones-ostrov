@@ -5,27 +5,39 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write src/*.tsx src/style.css src/game src/ui src/hooks tests e2e *.config.ts tsconfig.json index.html",
+    "format:check": "prettier --check src/*.tsx src/style.css src/game src/ui src/hooks tests e2e *.config.ts tsconfig.json index.html",
+    "lint": "oxlint --deny-warnings src tests e2e *.config.ts",
+    "check": "npm run format:check && npm run lint && npm test && npm run build"
   },
   "dependencies": {
-    "jotai": "latest",
+    "jotai": "^3.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "typed.js": "^3.0.0"
+    "typed.js": "^3.0.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@vitejs/plugin-react": "latest",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
-    "vite": "latest",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }

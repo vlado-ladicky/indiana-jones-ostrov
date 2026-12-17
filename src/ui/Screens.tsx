@@ -1,0 +1,57 @@
+import type { GameState } from '../game'
+import uvodnaObrazovka from '../assets/uvodna-obrazovka.png'
+export function Title({ start }: { start: () => void }) {
+  return (
+    <main className="flex h-dvh max-w-[560px] mx-auto px-4 flex-col overflow-hidden bg-night text-paper font-mono transition-opacity duration-900 ease-in-out motion-reduce:transition-none [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-[#7df9ff] [&_:focus-visible]:outline-offset-2 text-center justify-center gap-[14px] py-[10px]">
+      <h1 tabIndex={-1} className="sr-only">
+        INDIANA JONES A OSTROV, KTORÝ NEEXISTUJE
+      </h1>
+      <img
+        className="w-full max-h-[calc(100dvh-110px)] object-contain [image-rendering:pixelated]"
+        src={uvodnaObrazovka}
+        alt="Indiana Jones a ostrov, ktorý neexistuje. Prebudíš sa v nákladnom priestore lietadla nad morom. Posádka zmizla, motory stoja a ostrov pod tebou na žiadnej mape neexistuje. Aspoň oficiálne."
+      />
+      <button
+        className="font-[inherit] bg-gold text-[#111] border-0 rounded-[10px] px-[22px] py-[14px] font-bold cursor-pointer min-h-[52px]"
+        autoFocus
+        onClick={start}
+        aria-keyshortcuts="Enter"
+      >
+        Začať hru
+      </button>
+    </main>
+  )
+}
+export function News({ game, resetGame }: { game: GameState; resetGame: () => void }) {
+  return (
+    <main className="flex h-dvh max-w-[560px] mx-auto px-4 flex-col overflow-hidden bg-night text-paper font-mono transition-opacity duration-900 ease-in-out motion-reduce:transition-none [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-[#7df9ff] [&_:focus-visible]:outline-offset-2 bg-black justify-center gap-[18px] py-[14px]">
+      <article
+        className="bg-news text-news-ink font-pixel px-5 pt-[22px] pb-[18px] shadow-[0_0_0_4px_#000,0_0_0_8px_#e8dfc8] [image-rendering:pixelated] [background-image:repeating-conic-gradient(#e8dfc8_0%_25%,#e2d7ba_0%_50%)] [background-size:6px_6px] animate-fade-in motion-reduce:animate-none overflow-y-auto"
+        aria-label="Novinová správa o konci príbehu"
+      >
+        <p className="text-center text-[30px] tracking-[3px] m-0 leading-none border-b-4 border-double border-news-ink pb-2">
+          STREDOMORSKÉ NOVINY
+        </p>
+        <p className="text-center text-[15px] mt-1.5 mb-3 border-b-2 border-news-ink pb-2">
+          Stredomorie · mimoriadne vydanie · strana 5
+        </p>
+        <h1 className="text-2xl leading-[1.05] text-center m-0 mb-3.5 tracking-[1px] font-bold">
+          {game.screen === 'win'
+            ? 'HRDINA SA VRÁTIL Z MORA'
+            : 'ZÁHADA NA OSTROVE, KTORÝ NEEXISTUJE'}
+        </h1>
+        <p className="text-[19px] leading-[1.45] m-0 mb-3.5 text-justify">{game.message}</p>
+        <p className="text-xl text-center m-0 border-t-2 border-news-ink pt-2.5">
+          Skóre: {game.score} %
+        </p>
+      </article>
+      <button
+        className="font-[inherit] bg-gold text-[#111] border-0 rounded-[10px] px-[22px] py-[14px] font-bold cursor-pointer min-h-[52px] self-center animate-fade-in motion-reduce:animate-none"
+        autoFocus
+        onClick={resetGame}
+      >
+        Hrať znovu
+      </button>
+    </main>
+  )
+}
