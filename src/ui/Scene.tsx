@@ -10,10 +10,14 @@ const sceneImage = (loc: LocationId) =>
 
 export function Scene({
   location,
+  alarm,
+  started,
   sceneText,
   typedRef,
 }: {
   location: LocationId
+  alarm: boolean
+  started: boolean
   sceneText: string
   typedRef: RefObject<HTMLSpanElement | null>
 }) {
@@ -28,21 +32,30 @@ export function Scene({
       className="flex-1 min-h-0 flex flex-col mt-1 px-0.5"
       aria-label="Popis situácie"
     >
-      <div className="relative flex-none w-full aspect-[2.15] max-h-[28dvh] [@media(max-height:480px)]:h-11 overflow-hidden rounded-md">
+      <div className="scene-art relative flex-none w-full aspect-[900/346] max-h-[28dvh] overflow-hidden rounded-md bg-black">
         <img
-          className="w-full h-full object-cover block [image-rendering:pixelated]"
+          className="w-full h-full object-contain block [image-rendering:pixelated]"
           src={sceneImage(location)}
           alt=""
           aria-hidden="true"
         />
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="absolute left-0 right-0 bottom-0 m-0 px-2.5 pt-3.5 pb-1.5 text-gold text-xl font-bold bg-gradient-to-b from-transparent to-black/80 focus:outline-none"
-        >
-          {loc.name}
-        </h1>
+        {alarm && !['tabor', 'plot', 'oaza', 'pristatie', 'pust'].includes(location) && (
+          <span aria-hidden="true" className="absolute inset-0 bg-red-700/15 pointer-events-none" />
+        )}
+        {started && location === 'hrobka' && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-amber-400/10 pointer-events-none"
+          />
+        )}
       </div>
+      <h1
+        ref={headingRef}
+        tabIndex={-1}
+        className="m-0 mt-1 text-gold text-xl font-bold focus:outline-none"
+      >
+        {loc.name}
+      </h1>
       <p
         data-testid="loc"
         className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin] text-base leading-[1.55] mt-2 mb-0 [&_.typed-cursor]:text-gold"

@@ -9,9 +9,7 @@ const ok = async (page: Page) => {
 test('únik z lietadla a pristátie na ostrove', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await expect(
-    page.getByRole('img', { name: /ostrov pod tebou na žiadnej mape neexistuje/ }),
-  ).toBeVisible()
+  await expect(page.getByText(/ostrov pod tebou na žiadnej mape neexistuje/)).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Nákladný priestor' })).toBeVisible()
   await expect(
@@ -186,4 +184,22 @@ test('Na nízkom displeji zostáva miesto na opis aj zápisník', async ({ page 
   await ok(page)
   await page.setViewportSize({ width: 320, height: 568 })
   await expect(page.getByRole('button', { name: 'Preskúmaj' })).toBeInViewport()
+})
+
+test('Scénická ilustrácia je celá viditeľná aj na nízkom displeji', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 })
+  await page.goto('/')
+  await click(page, 'Začať hru')
+  const art = page.locator('[data-testid="scene"] img')
+  await expect(art).toBeVisible()
+  expect(
+    await art.evaluate((img: HTMLImageElement) => ({
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      fit: getComputedStyle(img).objectFit,
+    })),
+  ).toEqual({ width: 900, height: 346, fit: 'contain' })
+  expect(await art.evaluate((el) => el.clientHeight)).toBeGreaterThan(70)
+  await expect(page.getByRole('heading', { name: 'Nákladný priestor' })).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Použi' })).toBeInViewport()
 })

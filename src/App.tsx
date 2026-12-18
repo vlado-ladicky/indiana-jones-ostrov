@@ -64,12 +64,18 @@ export function App() {
   return (
     <main
       className={
-        'flex h-dvh max-w-[560px] mx-auto px-4 max-[360px]:px-2 flex-col overflow-hidden bg-night text-paper font-mono transition-opacity duration-900 ease-in-out motion-reduce:transition-none [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-[#7df9ff] [&_:focus-visible]:outline-offset-2' +
+        'game-layout flex h-dvh max-w-[560px] mx-auto px-4 max-[360px]:px-2 flex-col overflow-hidden bg-night text-paper font-mono transition-opacity duration-900 ease-in-out motion-reduce:transition-none [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-[#7df9ff] [&_:focus-visible]:outline-offset-2' +
         (ended && endPhase === 'fadeout' ? ' opacity-0' : '')
       }
     >
-      <Scene location={game.loc} sceneText={narration.text} typedRef={narration.ref} />
-      <div className="flex items-center justify-between border-y border-white/15 py-0.5 text-sm text-gold">
+      <Scene
+        location={game.loc}
+        alarm={!!game.flags.alarm}
+        started={!!game.flags.started}
+        sceneText={narration.text}
+        typedRef={narration.ref}
+      />
+      <div className="game-tools flex items-center justify-between border-y border-white/15 py-0.5 text-sm text-gold">
         <button
           className="min-h-10 px-2 cursor-pointer"
           disabled={ended || turn.busy}
