@@ -57,3 +57,58 @@
     }
   }
 }
+
+/* Keep the original framing and reserve an unobstructed area for the title. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .game-layout {
+    display: grid;
+    max-width: 1000px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) 64px;
+    column-gap: 16px;
+  }
+  .game-layout [data-testid='scene'] {
+    grid-area: 1 / 1 / 4 / 2;
+  }
+  .game-layout .scene-art {
+    max-height: 29dvh;
+  }
+  .game-tools {
+    grid-area: 1 / 2;
+  }
+  .game-layout [data-testid='seen'],
+  .game-layout [data-testid='inventory'] {
+    height: auto;
+  }
+  .game-layout [data-testid='icons'] {
+    grid-area: 4 / 1 / 5 / 3;
+  }
+  .title-layout {
+    max-width: 800px;
+  }
+  .title-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: center;
+  }
+  .title-content h1 {
+    font-size: 30px;
+  }
+  .title-art {
+    grid-area: 1 / 1 / 3 / 2;
+    max-height: 65dvh;
+  }
+}
+
+.title-content {
+  flex: 0 1 auto;
+  overflow-y: auto;
+}
+.title-content h1,
+.title-content p {
+  flex-shrink: 0;
+}
+.title-layout > button {
+  flex-shrink: 0;
+}

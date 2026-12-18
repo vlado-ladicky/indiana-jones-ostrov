@@ -38,3 +38,9 @@ GitHub Pages nasadzuje obsah vetvy main podľa `.github/workflows/deploy.yml`. P
 Zápisník zhromažďuje objavené stopy a miesta, kde zostali predmety. Jeho čítanie nespotrebuje ťah. Prepínač vedľa neho umožňuje zobraziť celý text naraz. Nová verzia používa samostatný kľúč v sessionStorage, pretože pôvodná hra nerozlišovala ohlásenie a dohodnuté vyzdvihnutie.
 
 Podmienky hádaniek kontroluje `src/game/puzzles.ts` pri otvorení ponuky aj pri vyhodnotení odpovede. Prvý kontakt s hliadkou pred prečítaním mapy je voliteľný. Až overený signál po prečítaní mapy potvrdí vyzdvihnutie. Tieto dve fázy rozlišuje `src/game/radio.ts`.
+
+## Ilustrácie
+
+Všetky scény používajú spoločný retro štýl s hrubými štvorcovými pixelmi. Zábery sú orientované na trvalú architektúru a prostredie. Poloha predmetov, stav dverí, správanie postáv a riešenia hádaniek zostávajú v herných dátach. Štyri lokácie v pare používajú jednu spoločnú ilustráciu; obe pláže tiež.
+
+Scénické súbory v `src/assets/sceny/` majú 900 × 346 px a vychádzajú z rastra približne 180 × 69 px. PNG titulnej ilustrácie a novinová ilustrácia sú v `src/assets/`. Titul, úvod, novinový článok a skóre sa vykresľujú ako prístupný HTML text. Na šírku sa obraz a inventár zobrazujú vedľa seba. Obrázky sa zobrazujú celé bez prekrývania názvom lokácie.
