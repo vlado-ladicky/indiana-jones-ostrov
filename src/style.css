@@ -1,30 +1,59 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@font-face{font-family:'Pixelify Sans';src:url('./assets/pixelify.ttf') format('truetype');font-display:swap}
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('./assets/pixelify.ttf') format('truetype');
+  font-display: swap;
+}
 
-@theme{
-  --color-night:#0b0b18;
-  --color-paper:#f5f0dc;
-  --color-gold:#ffd83d;
-  --color-panel:#151532;
-  --color-icon:#1d1d3a;
-  --color-seen:#7ee787;
-  --color-inv:#79c0ff;
-  --color-news:#e8dfc8;
-  --color-news-ink:#1a1712;
-  --font-pixel:'Pixelify Sans',ui-monospace,monospace;
-  --animate-fade-in-item:fade-in-item .625s ease;
-  --animate-fade-out-item:fade-out-item .576s ease forwards;
-  --animate-fade-in:fade-in .9s ease;
-  @keyframes fade-in-item{
-    0%{opacity:0;color:hsl(0 100% 50%)}
-    50%{opacity:1;color:hsl(0 100% 50%)}
-    100%{opacity:1;color:hsl(0 0% 100%)}
+@theme {
+  --color-night: #0b0b18;
+  --color-paper: #f5f0dc;
+  --color-gold: #ffd83d;
+  --color-panel: #151532;
+  --color-icon: #1d1d3a;
+  --color-seen: #7ee787;
+  --color-inv: #79c0ff;
+  --color-news: #e8dfc8;
+  --color-news-ink: #1a1712;
+  --font-pixel: 'Pixelify Sans', ui-monospace, monospace;
+  --animate-fade-in-item: fade-in-item 0.625s ease;
+  --animate-fade-out-item: fade-out-item 0.576s ease forwards;
+  --animate-fade-in: fade-in 0.9s ease;
+  @keyframes fade-in-item {
+    0% {
+      opacity: 0;
+      color: hsl(0 100% 50%);
+    }
+    50% {
+      opacity: 1;
+      color: hsl(0 100% 50%);
+    }
+    100% {
+      opacity: 1;
+      color: hsl(0 0% 100%);
+    }
   }
-  @keyframes fade-out-item{
-    0%{opacity:1;color:hsl(0 0% 100%)}
-    50%{opacity:1;color:hsl(0 100% 50%)}
-    100%{opacity:0;color:hsl(0 100% 50%)}
+  @keyframes fade-out-item {
+    0% {
+      opacity: 1;
+      color: hsl(0 0% 100%);
+    }
+    50% {
+      opacity: 1;
+      color: hsl(0 100% 50%);
+    }
+    100% {
+      opacity: 0;
+      color: hsl(0 100% 50%);
+    }
   }
-  @keyframes fade-in{from{opacity:0}to{opacity:1}}
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
