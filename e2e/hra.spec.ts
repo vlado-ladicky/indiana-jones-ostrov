@@ -174,14 +174,13 @@ test('zajatie pri plote: najprv modál s dôvodom nad starou scénou, po OK opis
   await expect(page.getByText(/ostrov neexistuje/)).toBeVisible()
 })
 
-test('Na nízkom displeji zostáva miesto na opis aj zápisník', async ({ page }) => {
+test('Na nízkom displeji zostáva miesto na opis', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 })
   await page.goto('/')
   await click(page, 'Začať hru')
   expect(await page.getByTestId('loc').evaluate((el) => el.clientHeight)).toBeGreaterThan(70)
-  await click(page, 'Zápisník')
-  await expect(page.getByRole('dialog')).toContainText('únosom')
-  await ok(page)
+  await page.getByTestId('loc').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.setViewportSize({ width: 320, height: 568 })
   await expect(page.getByRole('button', { name: 'Preskúmaj' })).toBeInViewport()
 })
@@ -203,3 +202,35 @@ test('Scénická ilustrácia je celá viditeľná aj na nízkom displeji', async
   await expect(page.getByRole('heading', { name: 'Nákladný priestor' })).toBeInViewport()
   await expect(page.getByRole('button', { name: 'Použi' })).toBeInViewport()
 })
+
+test('kliknutie na opis dokončí vypisovanie bez vykonania ťahu', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  await click(page, 'Začať hru')
+  const description = page.getByTestId('loc')
+  const fullText = await description.getAttribute('aria-label')
+  expect(fullText).toBeTruthy()
+  expect(await description.locator('span').first().textContent()).not.toBe(fullText)
+  const before = await page.evaluate(() => sessionStorage.getItem('indiana-jones-ostrov-hra-v2'))
+  await description.click()
+  await expect(description.locator('span').first()).toHaveText(fullText!)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await page.evaluate(() => sessionStorage.getItem('indiana-jones-ostrov-hra-v2'))).toBe(
+    before,
+  )
+})
+
+for (const name of ['Choď', 'Vezmi', 'Polož', 'Preskúmaj', 'Použi']) {
+  test(`ikona ${name} okamžite dokončí opis a otvorí ponuku`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/')
+    await click(page, 'Začať hru')
+    const description = page.getByTestId('loc')
+    const fullText = await description.getAttribute('aria-label')
+    expect(fullText).toBeTruthy()
+    expect(await description.locator('span').first().textContent()).not.toBe(fullText)
+    await click(page, name)
+    await expect(description.locator('span').first()).toHaveText(fullText!)
+    await expect(page.getByRole('dialog')).toBeVisible()
+  })
+}

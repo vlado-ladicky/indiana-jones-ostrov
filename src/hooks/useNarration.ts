@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import Typed from 'typed.js'
 import { locationText, type GameState } from '../game'
 
-export function useNarration(game: GameState, instant: boolean) {
+export function useNarration(game: GameState) {
   const text = locationText(game)
   const ref = useRef<HTMLSpanElement>(null)
   const instance = useRef<Typed | null>(null)
@@ -21,7 +21,7 @@ export function useNarration(game: GameState, instant: boolean) {
     const planeUpdate =
       previous.current === game.loc && (game.loc === 'lietadlo' || game.loc === 'kabina')
     previous.current = game.loc
-    if (instant || planeUpdate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (planeUpdate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       node.textContent = text
       setDone(true)
       return
@@ -38,6 +38,6 @@ export function useNarration(game: GameState, instant: boolean) {
       instance.current?.destroy()
       instance.current = null
     }
-  }, [instant, text, game.loc, game.screen === 'title'])
+  }, [text, game.loc, game.screen === 'title'])
   return { text, ref, done, finish }
 }

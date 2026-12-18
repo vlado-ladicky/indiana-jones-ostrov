@@ -14,12 +14,14 @@ export function Scene({
   started,
   sceneText,
   typedRef,
+  finishNarration,
 }: {
   location: LocationId
   alarm: boolean
   started: boolean
   sceneText: string
   typedRef: RefObject<HTMLSpanElement | null>
+  finishNarration: () => void
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -60,6 +62,7 @@ export function Scene({
         data-testid="loc"
         className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin] text-base leading-[1.55] mt-2 mb-0 [&_.typed-cursor]:text-gold"
         aria-label={sceneText}
+        onClick={finishNarration}
       >
         <span ref={typedRef} aria-hidden="true"></span>
       </p>

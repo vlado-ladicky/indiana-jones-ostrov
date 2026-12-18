@@ -3,7 +3,6 @@ import { isObject, isItem, OBJECTS, type Target, type ItemId } from './world'
 import { visibleItems } from './state'
 import { reveal } from './effects'
 export function examine(s: GameState, action: { id: Target }): GameState {
-  if (action.id === 'sipky' && s.loc === 'predhmlou') s.flags.routeRead = true
   const obj = isObject(action.id) ? OBJECTS[action.id] : undefined
   if (obj && obj.loc !== s.loc) {
     s.message = '„To tu nevidíš. Vymyslel si si to, alebo si len skúšal, či si všimnem?“'

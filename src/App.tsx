@@ -14,8 +14,7 @@ import './style.css'
 export function App() {
   const [game, setGame] = useSession()
   const turn = useTurn(game, setGame)
-  const [instant, setInstant] = useState(false)
-  const narration = useNarration(game, instant)
+  const narration = useNarration(game)
   const [endPhase, setEndPhase] = useState<'fadeout' | 'news' | null>(null)
   useFeedback(game.screen === 'title' || endPhase === 'news', turn.modal)
   const typedDone = narration.done
@@ -74,27 +73,10 @@ export function App() {
         started={!!game.flags.started}
         sceneText={narration.text}
         typedRef={narration.ref}
+        finishNarration={() => {
+          if (!typedDone) narration.finish()
+        }}
       />
-      <div className="game-tools flex items-center justify-between border-y border-white/15 py-0.5 text-sm text-gold">
-        <button
-          className="min-h-10 px-2 cursor-pointer"
-          disabled={ended || turn.busy}
-          onClick={() => {
-            narration.finish()
-            turn.notes()
-          }}
-        >
-          Zápisník
-        </button>
-        <button
-          className="min-h-10 px-2 cursor-pointer"
-          disabled={ended || turn.busy}
-          aria-pressed={instant}
-          onClick={() => setInstant(!instant)}
-        >
-          {instant ? 'Text naraz' : 'Postupný text'}
-        </button>
-      </div>
       <Items game={game} fadingOut={turn.fadingOut} fadingIn={turn.fadingIn} />
       <Actions
         disabled={ended || turn.busy}

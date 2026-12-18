@@ -10,7 +10,6 @@ import {
   type Command,
   type Modal,
 } from '../ui/menu'
-import { journal } from '../game/journal'
 import { playFade } from './useFeedback'
 
 export function useTurn(game: GameState, commit: (next: GameState) => void) {
@@ -99,7 +98,6 @@ export function useTurn(game: GameState, commit: (next: GameState) => void) {
     fadingIn,
     fadingOut,
     busy: !!(modal || followup || fadingOut),
-    notes: () => setModal(message(journal(game))),
     open: (kind: Command) => setModal(buildMenu(game, kind)),
   }
 }

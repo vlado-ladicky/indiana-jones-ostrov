@@ -9,7 +9,6 @@ const flags = z
     seal: z.boolean(),
     contact: z.boolean(),
     mapRead: z.boolean(),
-    routeRead: z.boolean(),
     baterkaDead: z.boolean(),
     baterkaOn: z.boolean(),
     diamantDole: z.boolean(),
