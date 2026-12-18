@@ -46,6 +46,10 @@ export function move(s: GameState, action: { type: 'go'; dir: Direction }): Game
       'Založil si nový športový odbor: skok do hĺbky bez padáka. Rekord je tvoj, aj keď len nakrátko.',
     )
   }
+  if (s.loc === 'prazdna' && action.dir === 'vychod' && !s.flags.seal) {
+    s.message = 'Kamenné dvere držia tri pečate. Písmo na nich poznáš.'
+    return s
+  }
   const dest = LOCATIONS[s.loc].exits[action.dir]
   if (!dest) {
     s.message = invalidGo(s, action.dir)

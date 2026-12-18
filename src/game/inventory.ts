@@ -46,8 +46,8 @@ export function inventory(
     }
     if (action.id === 'diamant4' && !s.flags.diamantDole) {
       s.message = s.inventory.includes('bic')
-        ? '„Na súčiastku pri strope rukou nedosiahneš. Skús niečo dlhé a pružné. Bič, napríklad. Ten, čo nosíš všade.“'
-        : '„Na súčiastku pri strope rukou nedosiahneš. Skús niečo dlhé a pružné. Bič, napríklad – ak si ho niekde nenechal.“'
+        ? '„Na súčiastku pri strope rukou nedosiahneš. Na slučke je miesto na hák.“'
+        : '„Na súčiastku pri strope rukou nedosiahneš. Na uvoľnenie slučky by stačila aj poriadne dlhá násada.“'
       return s
     }
     if (s.inventory.length >= 5) {

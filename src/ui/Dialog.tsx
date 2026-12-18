@@ -8,7 +8,8 @@ export function Dialog({ modal, choose, close }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const buttons = panel.current?.querySelectorAll('button')
-    buttons?.[index]?.focus()
+    buttons?.[index]?.focus({ preventScroll: index === 0 })
+    if (panel.current && index === 0) panel.current.scrollTop = 0
   }, [index])
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -24,6 +25,7 @@ export function Dialog({ modal, choose, close }: Props) {
         }
         return
       }
+      if (modal.kind === 'message' && k !== 'tab') return
       const up = k === 'p' || k === 'arrowup' || (k === 'tab' && e.shiftKey)
       if (up || k === 'l' || k === 'arrowdown' || k === 'tab') {
         e.preventDefault()
@@ -52,6 +54,7 @@ export function Dialog({ modal, choose, close }: Props) {
         {modal.kind === 'menu' ? (
           <>
             <h2 className="text-gold m-0 mb-2.5 text-lg font-bold">{modal.title}</h2>
+            {modal.clue && <p className="mb-3 leading-relaxed">{modal.clue}</p>}
             <ul className="list-none m-0 p-0 flex flex-col" aria-label={modal.title}>
               {modal.options.map((opt, i) => (
                 <li key={i}>
@@ -73,7 +76,7 @@ export function Dialog({ modal, choose, close }: Props) {
         ) : (
           <>
             <p
-              className="leading-[1.55] text-base m-0 mb-3.5"
+              className="whitespace-pre-line leading-[1.55] text-base m-0 mb-3.5"
               role={modal.alert ? 'alert' : 'status'}
               aria-live={modal.alert ? 'assertive' : 'polite'}
             >
@@ -81,7 +84,6 @@ export function Dialog({ modal, choose, close }: Props) {
             </p>
             <button
               className="font-[inherit] w-full min-h-[52px] bg-gold text-[#111] border-0 rounded-[10px] font-bold cursor-pointer"
-              autoFocus
               onClick={close}
             >
               OK

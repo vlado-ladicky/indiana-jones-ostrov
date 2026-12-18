@@ -28,7 +28,7 @@ export function Scene({
       className="flex-1 min-h-0 flex flex-col mt-1 px-0.5"
       aria-label="Popis situácie"
     >
-      <div className="relative flex-none w-full aspect-[2.6] overflow-hidden rounded-md">
+      <div className="relative flex-none w-full aspect-[2.15] max-h-[28dvh] [@media(max-height:480px)]:h-11 overflow-hidden rounded-md">
         <img
           className="w-full h-full object-cover block [image-rendering:pixelated]"
           src={sceneImage(location)}

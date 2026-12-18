@@ -11,9 +11,22 @@ import {
 } from '../game'
 
 export type Command = 'go' | 'take' | 'drop' | 'examine' | 'use'
+import { puzzles, type Puzzle } from '../game/puzzles'
+export function challenge(id: Puzzle): Modal {
+  const p = puzzles[id]
+  return {
+    kind: 'menu',
+    title: p.title,
+    clue: p.clue,
+    options: p.options.map((label, choice) => ({
+      label,
+      action: { type: 'answer', puzzle: id, choice },
+    })),
+  }
+}
 export type Option = { label: string; action: Action }
 export type Modal =
-  | { kind: 'menu'; title: string; options: Option[] }
+  | { kind: 'menu'; title: string; options: Option[]; clue?: string }
   | { kind: 'message'; text: string; followup?: string; alert?: boolean }
 export function message(text: string, followup?: string, alert = false): Modal {
   return { kind: 'message', text, followup, alert }
@@ -22,11 +35,13 @@ function menu(title: string, options: Option[], empty?: string): Modal {
   if (!options.length && empty) return message(empty)
   return { kind: 'menu', title, options }
 }
-export function codeMenu() {
-  return menu(
-    'Kombinácia',
-    CODE_OPTIONS.map((id) => ({ label: id, action: { type: 'code', id } })),
-  )
+export function codeMenu(): Modal {
+  return {
+    kind: 'menu',
+    title: 'Kombinácia',
+    clue: 'Na rozkaze sú dva západy slnka, potom polárka a napokon svitanie. Kniha uvádza svetové strany. Počet rovnakých znakov píš pred písmeno.',
+    options: CODE_OPTIONS.map((id) => ({ label: id, action: { type: 'code', id } })),
+  }
 }
 export function needsCode(s: GameState, a: Action) {
   return (
@@ -72,6 +87,7 @@ export function buildMenu(s: GameState, kind: Command): Modal {
         label,
         action: { type: kind, id },
       }))
+
       if (s.loc === 'hrobka')
         options.unshift(
           s.flags.started

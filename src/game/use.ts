@@ -1,3 +1,4 @@
+import { callPatrol } from './radio'
 import type { GameState } from './state'
 import {
   isObject,
@@ -28,18 +29,17 @@ export function useTarget(s: GameState, { id }: { id: Target }): GameState {
   return s
 }
 const objectReplies: Record<ObjectId, (s: GameState) => string> = {
-  sedadla: () =>
-    '„Posadiť sa? Teraz?! Horizont sa blíži, motory stoja a ty si chceš posedávať. Som urazený. A to som len rozprávač.“',
-  palma: () => '„Palma sa použiť nedá. Tieň ti dá zadarmo, kokosy si nechá. Zmier sa s tým.“',
-  auto: () => '„Auto nenaštartuješ. A aj keby, som zvedavý, kam by si s ním z ostrova išiel.“',
+  sedadla: () => '„Posadiť sa? Teraz?!“ Z palubnej dosky odpadne tabuľka PRIPÚTAJTE SA.',
+  palma: () => 'Zatrasieš kmeňom. Vojak na veži sa pozrie na hodinky a zapíše si čas.',
+  auto: () =>
+    'Na tachometri je 81 kilometrov. Cesta má dvesto metrov. Niekto tu má veľmi nudnú službu.',
   truhla: () =>
-    '„Použiť truhlu? Tá truhla je ťažká, okovaná a ani s ňou nehneš, nieto aby si ju použil. Truhla nie je nástroj, truhla je nábytok. Som urazený, že ti to musím vysvetľovať.“',
+    'Skúsiš ju odtiahnuť, ale ani s ňou nehneš. Na spodku je štítok: Prenášajú štyria. Podpísaný jeden.',
   prototyp: (s) =>
     s.altar >= 5
       ? '„Prototyp je kompletný. Choď dolu a naštartuj ho, nie ho hladkaj.“'
       : '„Prototyp ešte nie je kompletný. Použiť ho teraz znamená sedieť v konzerve a dúfať.“',
-  vojak: () =>
-    '„Vojaka použiť nevieš. Nie je to páka ani kľúč. A v uniforme ti už salutuje, čo viac chceš?“',
+  vojak: () => '„Vojak! Ako sa odtiaľto dostanem?“ „Po skončení služby, pán kapitán.“',
   rozpis: () => 'Rozpis stráží nie je páka. Prečítaj si ho – preskúmaním, ako slušný špión.',
   napis: (s) =>
     s.flags.kombinacia
@@ -51,7 +51,7 @@ const objectReplies: Record<ObjectId, (s: GameState) => string> = {
       : s.flags.kombinacia
         ? 'Preskúmaj skrinku a zadaj kombináciu z kódovej knihy.'
         : 'Skrinka má kombinačný zámok. Bez kombinácie je to len kovová krabica s ambíciami.',
-  sipky: () => 'Nápis pri kostre nie je kľučka. Kostra ho vyryla na čítanie, nie na otáčanie.',
+  sipky: () => 'Oprášiš kriedu z prstov. Radšej si nápis poriadne prezri.',
 }
 function installPart(s: GameState, id: Part) {
   if (s.loc !== 'oltar') {
@@ -66,24 +66,26 @@ function installPart(s: GameState, id: Part) {
     const alarmUzBezal = !!s.flags.alarm
     startAlarm(s)
     s.message =
-      'Správne použitá súčiastka zapadne presne tam, kam patrí, a Walterova turbína sa s tichým syčaním prebudí. ' +
+      'Zapojíš posledný diel podľa Leinho nákresu. Kontrolka na veliteľovom stole sa práve rozsvietila. ' +
       (alarmUzBezal
         ? 'Poplach už hučí a stráže sa blížia.'
         : 'Vtom sa rozhučí poplach a stráže sa rozbehnú.') +
-      ' „Tak a teraz rýchlo preč.“'
+      ' „Teraz dolu cez poklop.“'
   } else
     s.message = {
-      diamant1:
-        'Správne použitá katalyzátorová vložka zapadne do komory a peroxid začne potichu syčať. Prototyp ožíva.',
-      diamant2:
-        'Správne použitý tlakový ventil dosadne na potrubie a syčanie sa upokojí do pravidelného rytmu.',
-      diamant3:
-        'Správne použitý rotor turbíny zapadne na hriadeľ a pootočí sa, akoby sa tešil na more.',
-      diamant4:
-        'Správne použitý regulátor peroxidu cvakne do držiaka a dávkovanie má konečne kto strážiť.',
-      diamant5:
-        'Správne použitá zapaľovacia cievka zapadne a niekde vnútri to ticho zapraská iskrou.',
+      diamant1: 'Vložka zapadla. Ďalšie políčko na nákrese si odškrtneš mastným palcom.',
+      diamant2: 'Ventil dosadne na tesnenie. Podľa nákresu má byť šípka hore. Otočíš ho.',
+      diamant3: 'Rotor sa voľne pretáča. Spoza plechu počuješ tlmené kroky.',
+      diamant4: 'Regulátor drží. V návode sa na tomto mieste končí záruka.',
+      diamant5: 'Zapojíš cievku. Teraz už vieš, prečo si Lea na tento krok nakreslila rukavice.',
     }[id]
+  if (s.altar === 4 && !s.flags.radio)
+    s.message +=
+      ' Pozor! Posledný diel spustí poplach. ' +
+      (s.flags.contact ? 'Delfín vie len to, že žiješ. ' : '') +
+      (s.flags.mapRead
+        ? 'Ešte sa musíš ozvať rádiom.'
+        : 'Preskúmaj mapu z truhly a dohodni si rádiom vyzdvihnutie.')
 }
 const tools: Record<Tool, (s: GameState) => void> = {
   padak: (s) => {
@@ -120,31 +122,26 @@ const tools: Record<Tool, (s: GameState) => void> = {
       addScore(s, 'scoreChest', 10)
       ;(s.itemsAt.velitel ??= []).push('slovnik', 'mapa', 'diamant5')
       s.message =
-        'Kľúč zapadne a truhla sa otvorí. Vnútri kódová kniha, zapaľovacia cievka a mapa s nadpisom WALTER-TURBINE. GEHEIM! „Walterova turbína? To mi niečo hovorí... Neviem, čo to je, ale chcem to!“'
+        'Kľúč zapadne. V truhle je kódová kniha, zapaľovacia cievka a zložená mapa. Na nej lístok: „Jonesa priviesť živého. Východné dvere odolali aj druhej náloži. Na univerzite vraj učí, čo je na nich napísané.“ Tak preto ten sladký nápoj.'
     } else
       s.message = s.flags.truhla
         ? '„Kľúč už svoju truhlu otvoril. Druhú tu nemáme, skontroloval som.“'
         : '„Kľúč tu nemá čo otvoriť. Truhla je inde a zámky sa samy nehlásia.“'
   },
-  radio: (s) => {
-    if (s.flags.radio) s.message = 'Spojenci už vedia, kde ťa čakať. Opakovať im to netreba.'
-    else if (!s.inventory.includes('bateria'))
-      s.message = 'Rádiostanica bez batérie mlčí. Veľmi výrečne mlčí.'
-    else {
-      s.flags.radio = true
-      addScore(s, 'scoreRadio', 10)
-      s.message = s.flags.truhla
-        ? 'Rádio zapraská a ozvú sa spojenci. Dohodneš súradnice a čas, kam prototyp privedieš; budú čakať s člnom. „A prineste klobúk. Môj je v poriadku, ale istota je istota.“'
-        : 'Rádio zapraská a ozvú sa spojenci. Dohodneš súradnice a čas, kde ťa budú čakať s člnom, keď sa odtiaľto dostaneš. „A prineste klobúk. Môj je v poriadku, ale istota je istota.“'
-    }
-  },
+  radio: callPatrol,
   lopata: (s) => {
+    if (s.loc === 'komorka' && !s.flags.diamantDole) {
+      s.flags.diamantDole = true
+      s.message =
+        'Obrátiš lopatu. Násadou nadvihneš slučku, regulátor ti spadne rovno do dlaní a odtiaľ rovno na zem.'
+      return
+    }
     if (s.loc === 'oaza' && !s.flags.vchod) {
       s.flags.vchod = true
       s.deferScene = true
       s.message =
         'Kopeš pod palmou a lopata narazí na kov. Za chvíľu je odkrytý núdzový vchod do bunkrov.' +
-        (s.flags.truhla
+        (s.flags.mapRead
           ? ' NOTAUSGANG, presne ako na mape.'
           : ' Niekto ho tu schoval veľmi dôkladne.')
     } else if (s.loc === 'oaza')
@@ -164,7 +161,7 @@ const tools: Record<Tool, (s: GameState) => void> = {
     if (s.loc === 'komorka' && !s.flags.diamantDole) {
       s.flags.diamantDole = true
       s.message =
-        'Bič praskne, regulátor peroxidu sa odtrhne od stropu a spadne na zem. Klasika nikdy nesklame.'
+        'Bič praskne, regulátor peroxidu sa odtrhne od stropu a spadne na zem. Až teraz na ňom vidíš nápis „Nehádzať“.'
       s.deferScene = true
     } else if (s.loc === 'lietadlo' || s.loc === 'kabina')
       s.message =
@@ -174,8 +171,14 @@ const tools: Record<Tool, (s: GameState) => void> = {
         '„Bič tu nemá čo zraziť. Šetri si klasiku na správnu chvíľu, nie na predvádzanie.“'
   },
   baterka: (s) => {
-    if (s.flags.baterkaDead) s.message = 'Baterka je vybitá. „Škoda. Zapol som ju priskoro.“'
-    else if (s.flags.baterkaOn)
+    if (s.flags.baterkaDead) {
+      s.flags.baterkaDead = false
+      s.flags.baterkaOn = true
+      s.flags.baterkaSteps = FLASHLIGHT_STEPS
+      s.message =
+        'Vyklopíš kľučku dynama. Po polminúte máš svetlo a po prvý raz v živote aj pravidelný telocvik.'
+      if (s.loc === 'vyklenok' && revealValve(s)) s.message += ' V lúči sa zaleskne tlakový ventil.'
+    } else if (s.flags.baterkaOn)
       s.message =
         'Vypínač sa zasekol. Baterka svieti ďalej, či chceš, alebo nie – a batéria sa míňa.'
     else {
@@ -192,12 +195,11 @@ const tools: Record<Tool, (s: GameState) => void> = {
   },
   hasak: (s) => {
     if (s.loc === 'koniec' && !s.flags.rotorUvolneny && !s.flags.rotorVzaty) {
-      s.flags.rotorUvolneny = true
-      s.message = 'Hasák zapadne, skrutky povolia a rotor turbíny je voľný. Teraz ho môžeš vziať.'
+      s.message = 'Najskôr treba odistiť kryt rotora.'
     } else s.message = 'Hasák tu nemá čo povoliť. Zatiaľ.'
   },
   mapa: (s) => {
-    s.message = 'Mapu použiť znamená čítať ju. Preskúmaj ju.'
+    s.message = 'Rozlož mapu cez Preskúmaj.'
   },
   bateria: (s) => {
     s.message = s.flags.radio

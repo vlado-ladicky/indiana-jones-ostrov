@@ -33,10 +33,10 @@ export function invalidGo(s: GameState, dir: Direction) {
   if (dir === 'dolu')
     return '„Nadol tu cesta nevedie. Podlaha je pod tebou a drží. Na rozdiel od mojich nervov.“'
   const variants = [
-    '„Tým smerom je stena. Viem to, stena to vie, len ty sa tváriš prekvapene.“',
-    '„Tam sa nedá ísť. Skontroloval som to dvakrát, lebo som neveril, že to naozaj skúsiš.“',
-    '„Tým smerom nič nie je. Ani tajná chodba, ani poklad. Len tvoja nádej, a tá mi nestačí.“',
-    '„Nie. Tadiaľ cesta nevedie. Tvoja istota bola obdivuhodná, ale to je tak všetko.“',
+    'Betón. Na druhej strane niekto zaklopal naspäť.',
+    'Slepý koniec.',
+    'Skúsiš zatlačiť. V dlani ti zostane kúsok omietky.',
+    'Žiadny priechod.',
   ]
   return variants[Math.floor(s.steps) % variants.length] ?? 'Tadiaľ cesta nevedie.'
 }
@@ -56,8 +56,6 @@ const RETURN_TEXT: Partial<Record<LocationId, string>> = {
     'Si naspäť v núdzovom vchode do bunkrov. Betón, vlhko a kvapkanie vody. Hore je palmový háj.',
   chodba:
     'Si naspäť v úzkej chodbe bunkra. Na stene zašifrovaný nápis a pri stene skrinka s kombinačným zámkom.',
-  prazdna:
-    'Si naspäť v prázdnej miestnosti. Stopy po debnách, vôňa strojového oleja a cez stenu tlmené kroky stráže.',
   predhmlou:
     'Si naspäť v širokej chodbe. Z prasknutého potrubia syčí para, pri stene kostra potápača a nad ňou nápis 1V2J1Z1S.',
   komorka:
@@ -80,6 +78,10 @@ export function locationText(s: GameState): string {
             : 'Klobúk mám. Bič nemám. Padák tiež nie. Plán zlyhal skôr, než začal.'
     return `„${remark}“ Lietadlo sa bez teba vzďaľuje prekvapivo spokojne. Pod tebou je len more a na juhu malý ostrovček s palmou. ${padak ? 'Padák treba otvoriť práve teraz, nie o chvíľu.' : 'Padák by sa zišiel práve teraz, nie o chvíľu.'}`
   }
+  if (s.loc === 'prazdna')
+    return s.flags.seal
+      ? 'V prachu je po matrike svetlý obdĺžnik. Na východe sú otvorené kamenné dvere. Na juhu počuješ kvapkanie.'
+      : base
   if (s.loc === 'oaza') {
     if (s.flags.vchod)
       return (
@@ -108,13 +110,18 @@ export function locationText(s: GameState): string {
       : base
   }
   if (s.loc === 'oltar') {
+    if (s.altar === 4 && !s.flags.radio)
+      return (
+        'Na nákrese zostalo posledné prázdne políčko. Za ním je červená značka sirény. Najprv si dohodni vyzdvihnutie. ' +
+        (s.flags.mapRead ? 'Zavolaj hliadke rádiom.' : 'Potrebuješ polohu z veliteľovej mapy.')
+      )
     if (s.flags.started)
       return 'Turbína beží a prototyp čaká na ponorenie. Poklop je otvorený, poplach neutícha.'
     if (s.altar >= 5)
       return 'Prototyp je kompletný a Walterova turbína ticho syčí. Poplach už hučí po celej základni. Dolu vedie cesta do ponorky – a veľa času na obdivovanie nemáš.'
     if (s.altar === 0)
-      return 'V hangári stojí na stole hlavný diel prototypu malej ponorky s Walterovou turbínou. Práve ho prerobili a veria, že po poskladaní bude konečne fungovať. Súčiastky ešte nie sú zložené späť. Na severe závesy z pavučín, na západe chodba.'
-    return 'Hlavný diel prototypu sa postupne skladá späť, ale ešte nie je kompletný. Na severe závesy z pavučín, na západe chodba.'
+      return 'Na vode sa kolíše malá ponorka s Walterovou turbínou. Na poklope nájdeš montážny nákres a zápis. „Dnes poslali do tlače mapy bez nášho ostrova. Zajtra nás odvezú. Rozobrala som pohon a päť dielov ukryla po základni. Kým ich nájdu, matrika zostane za pečaťami. Lea, strojná inžinierka.“ Severný výklenok je tmavý.'
+    return 'Prototyp ešte nie je kompletný. Na sever vedie úzky priechod za pavučinami. Pri poklope leží Lein nákres.'
   }
   if (s.loc === 'vyklenok') {
     if ((s.itemsAt.vyklenok || []).includes('diamant2'))
@@ -122,12 +129,12 @@ export function locationText(s: GameState): string {
         ? 'Lúč baterky pretne tmu a zachytí tlakový ventil medzi pavučinami. Presne taký, aký prototyp potrebuje.'
         : 'Tlakový ventil medzi pavučinami už poznáš. Presne taký, aký prototyp potrebuje.'
     if (s.flags.ventilVzaty)
-      return 'Výklenok za pavučinami je už prázdny. Pavúky majú opäť celý priestor pre seba.'
+      return 'Výklenok za pavučinami je už prázdny. Na stene zostal mastný obrys ventilu.'
     if (s.flags.baterkaDead)
-      return 'Malý výklenok za pavučinami je čierny ako hrob. „Škoda, že mám vybitú baterku. Presne tu by sa zišla.“'
+      return 'Malý výklenok za pavučinami je čierny ako hrob. „Škoda, že mám vybitú baterku. Pod remienkom je kľučka. Skúsim ju použiť znova.“'
     if (s.inventory.includes('baterka'))
       return 'Malý výklenok za pavučinami je čierny ako hrob. „Niekde tu predsa musí byť niečo užitočné. Len keby tu tak bolo viac svetla...“'
-    return 'Malý výklenok za pavučinami, taký tmavý, že v ňom bez svetla nič nenájdeš. Pavúky tu evidentne platia nájomné včas.'
+    return 'Malý výklenok za pavučinami, taký tmavý, že v ňom bez svetla nič nenájdeš. Na podlahe zaškrípe kov.'
   }
   if (s.loc === 'chodba')
     return s.flags.skrinka
@@ -142,8 +149,6 @@ export function locationText(s: GameState): string {
       : s.returnVisit
         ? 'Si naspäť v kajute veliteľa základne. Ťažká okovaná truhla v rohu je stále zamknutá a na stene visí rozpis stráží.'
         : base + ' Na stene visí rozpis stráží.'
-  if (s.loc === 'prazdna' && s.flags.alarm)
-    return 'Prázdna miestnosť už nie je tichá. Cez stenu počuť poplach a kroky stráží, ktoré sa blížia. Toto nie je miesto na postávanie.'
   if (s.loc === 'tabor' && s.flags.alarm)
     return 'Dvor základne zapĺňa poplach. Hlasy z jedálne zmĺkli a čižmy za budovami sa rozbehli. Uniforma ti teraz kúpi len pár sekúnd.'
   if (s.loc === 'koniec') {
@@ -157,15 +162,15 @@ export function locationText(s: GameState): string {
   }
   if (s.loc === 'komorka') {
     if ((s.itemsAt.komorka || []).includes('diamant4') && s.flags.diamantDole)
-      return 'Malá komôrka s potrubiami a ventilmi. Regulátor peroxidu leží na zemi po stretnutí s bičom.'
+      return 'Malá komôrka s potrubiami a ventilmi. Regulátor peroxidu leží na zemi pod prázdnou slučkou.'
     if (s.flags.regulatorVzaty)
       return 'Malá komôrka s potrubiami a ventilmi. Pri strope už nič kovové nevisí.'
     return base
   }
   if (s.loc === 'hrobka' && s.screen === 'win')
-    return 'Prototyp zmizol pod hladinou a základňa zostala ďaleko za tebou. Spojenecký čln čaká na dohodnutých súradniciach.'
+    return 'Prototyp zmizol pod hladinou. Podľa starého plánu vedieš ponorku úzkym kanálom. Na hladine raz blikne svetlo. Čakáš. Druhý raz.'
   if (s.loc === 'hrobka' && s.screen === 'dead' && !s.endModal)
-    return 'Prototyp zmizol pod hladinou, ale bez vysielačky je more príliš veľké a spojenecký čln príliš ďaleko.'
+    return 'Prototyp zmizol pod hladinou. Pri útese je tma. Nikto nevie, kde ťa hľadať.'
   if ((s.loc === 'lietadlo' || s.loc === 'kabina') && s.planeActions >= 4) {
     const warn =
       s.planeActions >= 6

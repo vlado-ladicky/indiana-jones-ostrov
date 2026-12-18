@@ -85,7 +85,7 @@ const EXIT_NAME: Partial<Record<LocationId, string>> = {
   chodba: 'úzku chodbu',
   oltar: 'hangár s prototypom',
   vyklenok: 'výklenok',
-  prazdna: 'prázdnu miestnosť',
+  prazdna: 'sieň lodivodov',
   predhmlou: 'širokú chodbu',
   koniec: 'koniec chodby',
   komorka: 'malú komôrku',

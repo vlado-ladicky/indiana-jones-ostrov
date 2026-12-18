@@ -66,7 +66,7 @@ export function Actions({
   return (
     <nav
       data-testid="icons"
-      className="flex-none h-12 grid grid-cols-5 gap-1.5 pb-2"
+      className="flex-none h-16 grid grid-cols-5 gap-1 pb-2"
       aria-label="Akcie"
     >
       {ICONS.map((icon) => (
@@ -81,8 +81,8 @@ export function Actions({
           aria-label={icon.label}
         >
           <svg
-            width="28"
-            height="28"
+            width="24"
+            height="24"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -93,7 +93,7 @@ export function Actions({
           >
             {icon.path}
           </svg>
-          <span className="text-xs">{icon.label}</span>
+          <span className="text-[clamp(10px,3.3vw,14px)]">{icon.label}</span>
         </button>
       ))}
     </nav>

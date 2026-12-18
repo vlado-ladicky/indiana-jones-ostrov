@@ -1,3 +1,4 @@
+import { answer } from './puzzles'
 import { tick } from './clock'
 import type { GameState } from './state'
 import { type Action } from './world'
@@ -26,6 +27,8 @@ function applyAction(prev: GameState, action: Action) {
   if (action.type === 'noop') return s
 
   switch (action.type) {
+    case 'answer':
+      return answer(s, action)
     case 'go':
       return move(s, action)
     case 'use':
@@ -67,8 +70,8 @@ function applyAction(prev: GameState, action: Action) {
       (s.flags.radio
         ? ' Spojenci vedia, kde ťa čakať.'
         : s.inventory.includes('radio')
-          ? ' Niečo ti chýba: rádiostanicu máš pri sebe, ale spojencov si nekontaktoval, takže čln nebude vedieť, kde ťa hľadať.'
-          : ' Niečo ti chýba: bez vysielačky nebude spojenecký čln vedieť, kde ťa hľadať.')
+          ? ' Niečo ti chýba: nemáš dohodnuté vyzdvihnutie. Pred ponorom ešte môžeš zavolať z rádia.'
+          : ' Si bez vysielačky a nemáš dohodnuté vyzdvihnutie. Ponor bez spojenia znamená cestu naslepo.')
     return s
   }
 
@@ -81,12 +84,17 @@ function applyAction(prev: GameState, action: Action) {
       addScore(s, 'scoreWin', 10)
       s.screen = 'win'
       s.message =
-        'Prototyp sa ponorí a pod hladinou zmizneš skôr, než základňa stihne pochopiť, čo sa stalo. Na dohodnutých súradniciach čaká spojenecký čln. Svedkovia tvrdia, že sa pri ňom vynorila záhadná ponorka a z nej vystúpil archeológ, ktorému sa dovolenka opäť odkladá.'
+        'Pri bielej bóji dvakrát bliklo svetlo. ' +
+        (s.flags.seal
+          ? 'Z ponorky vystúpil profesor v mokrej uniforme. Pod košeľou mal jediný suchý predmet. Matrika dokazuje, že na údajne neobývanom ostrove žilo stoosem ľudí. Úrad musel vrátiť Vesperu na mapy. Keď sme v utečeneckom tábore našli inžinierku Leu, mala jedinú otázku. „Kto vám dovolil poskladať mi tú ponorku?“'
+          : 'Posádka prevzala prototyp aj jeho nečakaného kapitána. Kam ostrov zmizol z máp, zostáva záhadou.')
     } else {
       s.screen = 'dead'
-      s.message = s.inventory.includes('radio')
-        ? 'Prototyp sa ponorí a ujdeš. Lenže kam? Rádiostanicu máš pri sebe, ale spojencov si nikdy nekontaktoval, takže nikto nevie, kde ťa čakať. „Keby som im tak bol zavolal, či čo...“ Záhadnú ponorku odvtedy nikto nikdy nenašiel. More mlčí, ako vždy, keď má čo skrývať.'
-        : 'Prototyp sa ponorí a ujdeš. Lenže kam? Bez vysielačky blúdiš po mori, kým ti nedôjde palivo aj nádej. „Keby som tak mal aspoň vysielačku, či čo...“ Záhadnú ponorku odvtedy nikto nikdy nenašiel. More mlčí, ako vždy, keď má čo skrývať.'
+      s.message = s.flags.contact
+        ? 'Hliadka Delfín čakala na druhé volanie. Vedeli, že profesor žije. Kde ho hľadať, sa už nikdy nedozvedeli. V lodnom denníku zostala pri jeho mene prázdna kolónka.'
+        : s.inventory.includes('radio')
+          ? 'Rybári vytiahli v sieti rádiostanicu. Bola naladená presne na frekvenciu hliadky. Technik ju vysušil, zapojil a po prvý raz sa z nej ozval Delfín.'
+          : 'Palivo vystačilo presne po južný útes. Rybár tam o týždeň našiel prázdnu ponorku. V lodnom denníku bol jediný zápis. „Bója č. 14. Zatiaľ jediná, ktorá sa mi tu predstavila.“'
     }
     return s
   }
