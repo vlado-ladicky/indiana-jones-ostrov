@@ -14,7 +14,8 @@ import './style.css'
 export function App() {
   const [game, setGame] = useSession()
   const turn = useTurn(game, setGame)
-  const narration = useNarration(game)
+  const [instant, setInstant] = useState(false)
+  const narration = useNarration(game, instant)
   const [endPhase, setEndPhase] = useState<'fadeout' | 'news' | null>(null)
   useFeedback(game.screen === 'title' || endPhase === 'news', turn.modal)
   const typedDone = narration.done
@@ -63,11 +64,31 @@ export function App() {
   return (
     <main
       className={
-        'flex h-dvh max-w-[560px] mx-auto px-4 flex-col overflow-hidden bg-night text-paper font-mono transition-opacity duration-900 ease-in-out motion-reduce:transition-none [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-[#7df9ff] [&_:focus-visible]:outline-offset-2' +
+        'flex h-dvh max-w-[560px] mx-auto px-4 max-[360px]:px-2 flex-col overflow-hidden bg-night text-paper font-mono transition-opacity duration-900 ease-in-out motion-reduce:transition-none [&_:focus-visible]:outline-3 [&_:focus-visible]:outline-[#7df9ff] [&_:focus-visible]:outline-offset-2' +
         (ended && endPhase === 'fadeout' ? ' opacity-0' : '')
       }
     >
       <Scene location={game.loc} sceneText={narration.text} typedRef={narration.ref} />
+      <div className="flex items-center justify-between border-y border-white/15 py-0.5 text-sm text-gold">
+        <button
+          className="min-h-10 px-2 cursor-pointer"
+          disabled={ended || turn.busy}
+          onClick={() => {
+            narration.finish()
+            turn.notes()
+          }}
+        >
+          Zápisník
+        </button>
+        <button
+          className="min-h-10 px-2 cursor-pointer"
+          disabled={ended || turn.busy}
+          aria-pressed={instant}
+          onClick={() => setInstant(!instant)}
+        >
+          {instant ? 'Text naraz' : 'Postupný text'}
+        </button>
+      </div>
       <Items game={game} fadingOut={turn.fadingOut} fadingIn={turn.fadingIn} />
       <Actions
         disabled={ended || turn.busy}

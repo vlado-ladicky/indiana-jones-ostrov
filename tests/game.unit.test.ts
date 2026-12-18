@@ -20,10 +20,13 @@ type ToStep<T extends Action> = T extends { dir: infer D }
   : T extends { id: infer I }
     ? [T['type'], I]
     : [T['type']]
-type Step = ToStep<Action>
+type Step =
+  ToStep<Exclude<Action, { type: 'answer' }>> | ['answer', Extract<Action, { type: 'answer' }>]
 const run = (s: GameState, steps: Step[]) => steps.reduce((st, step) => act(st, toAction(step)), s)
 function toAction([type, x]: Step): Action {
   switch (type) {
+    case 'answer':
+      return x
     case 'go':
       return { type, dir: x }
     case 'drop':
@@ -106,7 +109,8 @@ describe('pravidlá a míľniky', () => {
     expect(s.flags.radio).toBeUndefined()
     expect(s.score).toBe(0)
     s.inventory.push('bateria')
-    s = act(s, { type: 'use', id: 'radio' })
+    s.flags.mapRead = true
+    s = act(s, { type: 'answer', puzzle: 'signal', choice: 0 })
     expect(s.flags.radio).toBe(true)
     expect(s.score).toBe(10)
     s = act(s, { type: 'use', id: 'radio' })
@@ -214,12 +218,12 @@ describe('hádanky ako interakcie', () => {
     s = act(s, { type: 'take', id: 'diamant3' })
     expect(s.inventory).not.toContain('diamant3')
     expect(s.message).toMatch(/Rotor je prišraubovaný/)
-    s = act(s, { type: 'use', id: 'hasak' })
+    s = act(s, { type: 'answer', puzzle: 'pressure', choice: 2 })
     expect(s.flags.rotorUvolneny).toBe(true)
     s = act(s, { type: 'take', id: 'diamant3' })
     expect(s.inventory).toContain('diamant3')
   })
-  it('regulátor v komôrke je viditeľný, ale bez biča nedosiahnuteľný', () => {
+  it('regulátor v komôrke je viditeľný, ale rukou nedosiahnuteľný', () => {
     let s = start()
     s.loc = 'komorka'
     s.inventory = ['bic']
@@ -272,7 +276,7 @@ describe('tlak: globálny limit a poplach', () => {
     expect(s.message).toMatch(/bez vysielačky/)
     s = act(s, { type: 'dive' })
     expect(s.screen).toBe('dead')
-    expect(s.message).toMatch(/vysielačku, či čo/)
+    expect(s.message).toMatch(/prázdnu ponorku/)
     expect(s.message).not.toMatch(/Noviny zajtra/)
   })
 })
@@ -343,14 +347,16 @@ describe('rádio pred otvorením truhly', () => {
     s.loc = 'sklad'
     s.inventory = ['radio', 'bateria']
     s = act(s, { type: 'use', id: 'radio' })
-    expect(s.flags.radio).toBe(true)
-    expect(s.message).not.toMatch(/prototyp/)
+    expect(s.flags.contact).toBe(true)
+    expect(s.flags.radio).toBeUndefined()
+    expect(s.message).not.toMatch(/prototyp|súradnice/)
     let s2 = start()
     s2.loc = 'sklad'
     s2.inventory = ['radio', 'bateria']
     s2.flags.truhla = true
     s2 = act(s2, { type: 'use', id: 'radio' })
-    expect(s2.message).toMatch(/kam prototyp privedieš/)
+    expect(s2.flags.radio).toBeUndefined()
+    expect(s2.message).toMatch(/mapu/)
   })
 })
 
@@ -481,12 +487,18 @@ describe('celý víťazný postup', () => {
       ['go', 'zapad'],
       ['take', 'radio'],
       ['use', 'radio'],
-      ['drop', 'radio'],
-      ['drop', 'bateria'],
-      ['take', 'lopata'],
       ['go', 'vychod'],
       ['go', 'vychod'],
       ['use', 'kluc'],
+      ['examine', 'mapa'],
+      ['answer', { type: 'answer', puzzle: 'signal', choice: 0 }],
+      ['drop', 'radio'],
+      ['drop', 'bateria'],
+      ['go', 'zapad'],
+      ['go', 'zapad'],
+      ['take', 'lopata'],
+      ['go', 'vychod'],
+      ['go', 'vychod'],
       ['drop', 'kluc'],
       ['take', 'slovnik'],
       ['take', 'diamant5'],
@@ -524,13 +536,14 @@ describe('celý víťazný postup', () => {
       ['take', 'bic'],
       ['go', 'dolu'],
       ['go', 'juh'],
+      ['answer', { type: 'answer', puzzle: 'stone', choice: 1 }],
       ['go', 'vychod'],
       ['go', 'vychod'],
       ['go', 'juh'],
       ['go', 'juh'],
       ['go', 'zapad'],
       ['go', 'sever'],
-      ['use', 'hasak'],
+      ['answer', { type: 'answer', puzzle: 'pressure', choice: 2 }],
       ['drop', 'baterka'],
       ['take', 'diamant3'],
       ['go', 'juh'],
@@ -562,8 +575,8 @@ describe('celý víťazný postup', () => {
     expect(s.screen).toBe('win')
     expect(s.score).toBe(100)
     expect(s.loc).toBe('hrobka')
-    expect(steps.length).toBe(91)
-    expect(s.steps).toBe(79)
+    expect(steps.length).toBe(98)
+    expect(s.steps).toBe(86)
     expect(s.steps).toBeLessThan(STEP_LIMIT)
   })
 })
@@ -890,9 +903,9 @@ describe('limity podľa preskúmania všetkých vecí', () => {
     expect(s.loc).toBe('vzduch')
     expect(s.screen).toBe('game')
   })
-  it('preskúmanie všetkých 16 vecí, ktoré sa dajú vziať, = 94 krokov a výhra', () => {
+  it('preskúmanie všetkých 16 vecí, ktoré sa dajú vziať, = 100 krokov a výhra', () => {
     // Kľúč z vrecka nesenej uniformy pribudne rovno do inventára, takže
-    // najkratšia trasa je 79 (nie 79,5) a s preskúmaním všetkých vecí 94.
+
     const steps: Step[] = [
       ['examine', 'bic'],
       ['take', 'bic'],
@@ -922,14 +935,20 @@ describe('limity podľa preskúmania všetkých vecí', () => {
       ['examine', 'radio'],
       ['take', 'radio'],
       ['use', 'radio'],
-      ['drop', 'radio'],
-      ['drop', 'bateria'],
-      ['take', 'lopata'],
       ['go', 'vychod'],
       ['go', 'vychod'],
       ['use', 'kluc'],
-      ['examine', 'slovnik'],
       ['examine', 'mapa'],
+      ['answer', { type: 'answer', puzzle: 'signal', choice: 0 }],
+      ['drop', 'radio'],
+      ['drop', 'bateria'],
+      ['go', 'zapad'],
+      ['go', 'zapad'],
+      ['take', 'lopata'],
+      ['go', 'vychod'],
+      ['go', 'vychod'],
+      ['examine', 'slovnik'],
+
       ['examine', 'diamant5'],
       ['drop', 'kluc'],
       ['take', 'slovnik'],
@@ -970,6 +989,7 @@ describe('limity podľa preskúmania všetkých vecí', () => {
       ['take', 'bic'],
       ['go', 'dolu'],
       ['go', 'juh'],
+      ['answer', { type: 'answer', puzzle: 'stone', choice: 1 }],
       ['go', 'vychod'],
       ['go', 'vychod'],
       ['go', 'juh'],
@@ -977,7 +997,7 @@ describe('limity podľa preskúmania všetkých vecí', () => {
       ['go', 'zapad'],
       ['go', 'sever'],
       ['examine', 'diamant3'],
-      ['use', 'hasak'],
+      ['answer', { type: 'answer', puzzle: 'pressure', choice: 2 }],
       ['drop', 'baterka'],
       ['take', 'diamant3'],
       ['go', 'juh'],
@@ -1009,7 +1029,7 @@ describe('limity podľa preskúmania všetkých vecí', () => {
     }
     expect(s.screen).toBe('win')
     expect(s.score).toBe(100)
-    expect(s.steps).toBe(94)
+    expect(s.steps).toBe(100)
     expect(STEP_LIMIT).toBe(120)
   })
 })

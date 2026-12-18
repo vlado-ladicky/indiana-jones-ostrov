@@ -2,7 +2,7 @@ import { atom, useAtom } from 'jotai'
 import { useEffect } from 'react'
 import { initialState, stateSchema, type GameState } from '../game'
 
-export const SESSION_KEY = 'indiana-jones-ostrov-hra'
+export const SESSION_KEY = 'indiana-jones-ostrov-hra-v2'
 export function restore(): GameState {
   try {
     const raw = sessionStorage.getItem(SESSION_KEY)

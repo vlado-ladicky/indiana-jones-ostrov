@@ -3,6 +3,7 @@ import { isObject, isItem, OBJECTS, type Target, type ItemId } from './world'
 import { visibleItems } from './state'
 import { reveal } from './effects'
 export function examine(s: GameState, action: { id: Target }): GameState {
+  if (action.id === 'sipky' && s.loc === 'predhmlou') s.flags.routeRead = true
   const obj = isObject(action.id) ? OBJECTS[action.id] : undefined
   if (obj && obj.loc !== s.loc) {
     s.message = '„To tu nevidíš. Vymyslel si si to, alebo si len skúšal, či si všimnem?“'
@@ -19,12 +20,12 @@ export function examine(s: GameState, action: { id: Target }): GameState {
   if (action.id === 'sedadla') {
     const found = s.hidden.padak
     s.message = found
-      ? 'Prázdne sedadlá. Pod pilotným sedadlom záchranný padák nie je – s tým zjavne už vyskočil. Pod kopilotovým však niečo trčí.'
+      ? 'Na pilotovom sedadle je prázdny popruh. Spod vedľajšieho sedadla vykúka kus hodvábu.'
       : 'Prázdne sedadlá. Pod pilotným padák nebol a kopilotov si už našiel. Viac prekvapení tu neskrývam.'
     if (found) {
       reveal(s, 'padak')
       s.followup =
-        'Pod sedadlom kopilota si objavil padák. No aká to šťastná náhoda! Kopilot tu nikdy nebol – únosca letel sám, a keď motory zlyhali, vyskočil s vlastným padákom. Tento zostal tebe.'
+        'Pod sedadlom kopilota si objavil padák. Na kontrolnom lístku je pečiatka s dnešným dátumom. Konečne niekto urobil svoju prácu.'
     }
   } else if (action.id === 'palma') {
     const found = s.hidden.uniforma
@@ -34,7 +35,7 @@ export function examine(s: GameState, action: { id: Target }): GameState {
     if (found) {
       reveal(s, 'uniforma')
       s.followup =
-        'V tieni palmy leží nemecká dôstojnícka uniforma. Niekto sa tu prezliekal narýchlo a uniformu tu nechal ako pozvánku.'
+        'V tieni palmy leží nemecká dôstojnícka uniforma. Z mora sa ozve kýchnutie. Majiteľ si zrejme ešte zapláva.'
     }
   } else if (action.id === 'auto') {
     const found = s.hidden.bateria
@@ -50,7 +51,8 @@ export function examine(s: GameState, action: { id: Target }): GameState {
         ? 'Walterova turbína už beží. Nastúp a ponor sa.'
         : s.altar >= 5
           ? 'Prototyp je kompletný. Walterova turbína čaká na štart a cesta dolu do ponorky je otvorená.'
-          : 'Hlavný diel prototypu malej ponorky s Walterovou turbínou. Súčiastky ešte nie sú všetky zložené späť – chýbajúce nájdeš po bunkroch.') +
+          : 'Lein nákres ukazuje päť lôžok. Vložka, ventil, rotor, regulátor a cievka. Červená linka spája posledný kontakt so sirénou.') +
+      ' Palivo vystačí len po južný útes. Po zatvorení oceľového poklopu sa už nikam nedovoláš.' +
       (s.flags.radio
         ? ' Spojenci vedia, kde ťa čakať.'
         : s.inventory.includes('radio')
@@ -65,18 +67,18 @@ export function examine(s: GameState, action: { id: Target }): GameState {
       'Rozpis stráží: veliteľ je na inšpekcii, stráže sa striedajú a bunkre skontrolujú pri ďalšej obchôdzke. Inými slovami, základňa nebude spať večne – a po poplachu nebude čakať vôbec.'
   else if (action.id === 'sipky')
     s.message =
-      'Nápis pri kostre: 1V2J1Z1S. Čísla a svetové strany. Niekto si cestu parou poznačil skôr, než sa v nej stratil.'
+      'Na stene je kriedou 1V2J1Z1S. Pod tým drobným písmom: „Od kostry k rotoru. Po ceste späť všetko obráť. L.“ Odpíšeš si trasu.'
   else if (action.id === 'skrinka')
     s.message = s.flags.skrinka
       ? 'Skrinka je otvorená. Zámok už svoje povedal.'
       : s.flags.kombinacia
-        ? 'Kombinačný zámok. Kódová kniha ponúka tri kombinácie: 2Z1S1V, 1S2V1Z a 2V1Z1S. Nápis na stene hovorí, ktorá je správna – stačí ju zadať.'
+        ? 'Tri polohy zámku. Znaky z poľného rozkazu označujú svetové strany.'
         : 'Skrinka s kombinačným zámkom. Kombináciu musí niekde písať, pravdepodobne zašifrovane.'
   else if (action.id === 'napis') {
     if (s.inventory.includes('slovnik')) {
       s.flags.kombinacia = true
       s.message =
-        'S pomocou kódovej knihy nápis dáva zmysel: správna kombinácia skrinky je 2Z1S1V a kto prototypu vráti všetkých päť súčiastok, ten s ním odíde pod hladinou.'
+        'Vojenská šifra. Kniha priraďuje obrázkom svetové strany. Na stene sú dva západy slnka, Polárka a svitanie. Pri skrinke nájdeš číselník.'
     } else s.message = 'Nápis je zašifrovaný. Bez kódovej knihy je to len pekná dekorácia.'
   } else if (action.id === 'truhla')
     s.message = s.flags.truhla
@@ -89,8 +91,8 @@ export function examine(s: GameState, action: { id: Target }): GameState {
     // skončí vo Vidíš: tak či tak.
     if (s.inventory.includes('uniforma') && s.inventory.length < 5) s.inventory.push('kluc')
     else (s.itemsAt[s.loc] ??= []).push('kluc')
-    s.message = 'Nemecká dôstojnícka uniforma. Vrecká má hlbšie, než by človek čakal.'
-    s.followup = 'Vo vrecku uniformy je kľúč. Dôstojníci nosia kľúče, archeológovia ich nachádzajú.'
+    s.message = 'Na podšívke je prišitá ceduľka z čistiarne. „Major Weiss. Opäť odstrániť soľ.“'
+    s.followup = 'Vo vrecku uniformy je kľúč a predplatný lístok do plavárne. Ani raz necvaknutý.'
   } else if (isItem(action.id)) s.message = itemDescriptions[action.id](s)
   return s
 }
@@ -99,22 +101,23 @@ const itemDescriptions: Record<ItemId, (s: GameState) => string> = {
     s.flags.padakPouzity
       ? 'Použitý padák. Zachránil ti život a teraz je to len kopa látky, ktorá ťa ťahá k zemi. Doslova.'
       : 'Padák. Ešte nepoužitý. Dúfaj, že to tak zostane čo najdlhšie.',
-  kluc: () => 'Kľúč od truhly. Truhly sa zvyknú otvárať len raz. Zvyknú.',
+  kluc: () => 'Mosadzný kľúč. Na štítku stojí „Kajuta veliteľa“. Pod tým drobným písmom „Truhla“.',
   lopata: () =>
     'Lopata. Na ostrove, kde sa kope pod palmami, sa lopata nikdy neoplatí zahodiť ďaleko.',
-  radio: () => 'Rádiostanica. Bez nej je more veľké a spojenecký čln ďaleko.',
-  bateria: () => 'Batéria. Ťažká ako hriech, ale niečo ňou raz bude treba rozbehnúť.',
+  radio: () =>
+    'Prenosná rádiostanica. Na stupnici rozoznáš frekvenciu hliadky Delfín. Dve svorky, dvanásť voltov.',
+  bateria: () => 'Autobatéria. Dvanásť voltov. Za rúčku sa dá prenášať. Asi tri metre pohodlne.',
   bic: () => 'Bič. Ten sa neodkladá. Nikdy.',
   baterka: (s) =>
     s.flags.baterkaDead
-      ? 'Baterka je vybitá. Svietila presne tak dlho, ako jej batéria dovolila. Ani o sekundu viac.'
+      ? 'Pod remienkom vybitej baterky nájdeš kľučku dynama. Stačí ju znovu použiť.'
       : s.flags.baterkaOn
         ? 'Baterka svieti, ale lúč už nie je najmladší. Vypínač sa zasekol – svieti ďalej, či chceš, alebo nie.'
         : 'Baterka. V bunkroch je tma aj na poludnie, ale batéria v nej už dlho nevydrží. Vypínač drží len v jednej polohe: keď ju raz zapneš, svieti, kým neprestane. Svetlo je na krátku cestu, nie na prechádzku po základni.',
-  hasak: () =>
-    'Hasák. Na ventily, skrutky a občas aj na argumenty. Samotné nosenie skrutky nepovolí.',
+  hasak: () => 'Na čeľusti hasáka je modrá a červená farba. Do rukoväti niekto vyrazil písmeno L.',
   uniforma: () => 'Uniforma. Kým si na ostrove, dôstojníkom sa oplatí zostať.',
-  slovnik: () => 'Kódová kniha. Nemci píšu všetko zašifrovane, aj nákupné zoznamy.',
+  slovnik: () =>
+    'Obrázkový kľúč k svetovým stranám. Na obálke pečiatka „Po prečítaní spáliť“. Väzba je azbestová.',
   diamant1: () => 'Katalyzátorová vložka. Malá, ťažká a zjavne dôležitá.',
   diamant2: () => 'Tlakový ventil. Bez neho by turbína syčala na nesprávnych miestach.',
   diamant3: (s) =>
@@ -127,9 +130,18 @@ const itemDescriptions: Record<ItemId, (s: GameState) => string> = {
     s.inventory.includes('diamant4')
       ? 'Regulátor peroxidu. Dávkuje palivo, ktoré by radšej explodovalo.'
       : s.flags.diamantDole
-        ? 'Regulátor peroxidu leží na zemi po stretnutí s bičom. Dávkuje palivo, ktoré by radšej explodovalo.'
+        ? 'Regulátor peroxidu leží na zemi pod prázdnou slučkou. Dávkuje palivo, ktoré by radšej explodovalo.'
         : 'Regulátor peroxidu visí pri strope, kam rukou nedosiahneš. Dávkuje palivo, ktoré by radšej explodovalo.',
   diamant5: () => 'Zapaľovacia cievka. Prvá súčiastka, ktorá ti povedala: toto musíš získať.',
-  mapa: () =>
-    'Mapa má nadpis WALTER-TURBINE. GEHEIM! Ostrov sa volá VESPERA a pri palmovom háji je červený krížik s nápisom NOTAUSGANG. Na okraji je ceruzkou: Archeológa priviesť živého – starý nápis v bunkri prečíta len on. „Tak preto ten sladký nápoj.“',
+  mapa: (s) => {
+    s.flags.mapRead = true
+    return (
+      'VESPERA. Na civilných mapách je tu šíre more. Na vojenskej mape je pri palme NOTAUSGANG, v skalách dok s ponorkou a južne od útesu biela bója. Odpíšeš si súradnice. ' +
+      (s.flags.radio
+        ? 'Delfín už vie, kde čakať.'
+        : s.flags.contact
+          ? 'Teraz zavolaj Delfínu znova.'
+          : 'Rádiom si môžeš dohodnúť vyzdvihnutie.')
+    )
+  },
 }

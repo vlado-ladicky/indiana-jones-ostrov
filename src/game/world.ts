@@ -19,7 +19,7 @@ export const world = {
   },
   kabina: {
     name: 'Pilotná kabína',
-    text: '„To ticho sa mi nepáči.“ Cez čelné sklo vidíš pokojné modré more, ktoré znepokojujúco rýchlo zaberá čoraz viac z horizontu. V smere letu je malý ostrovček. Sem ťa viezli. Sem ťa unášali. Ostrovček v smere letu je tvoja jediná šanca. Poponáhľaj sa, lietadlo už dlho nevydrží.',
+    text: '„To ticho sa mi nepáči.“ Na sedadle leží tvoj pas. V kolónke POVOLANIE niekto podčiarkol slovo archeológ. Dvakrát. Cez čelné sklo vidíš ostrovček. Na leteckej mape na tom mieste nie je ani bodka. More už vypĺňa polovicu okna.',
     exits: { juh: 'lietadlo' },
   },
   vzduch: {
@@ -29,7 +29,7 @@ export const world = {
   },
   pristatie: {
     name: 'Pláž ostrovčeka',
-    text: '„Žijem. To je dobrý začiatok dovolenky.“ Pristál si na piesočnej pláži malého ostrovčeka uprostred mora. Na juhu je palmový háj. Inde len more, ktoré sa tvári, že ťa sem nikdy nechcelo pustiť.',
+    text: '„Žijem. To je dobrý začiatok dovolenky.“ Pristál si na piesočnej pláži malého ostrovčeka uprostred mora. Na juhu je palmový háj. V piesku leží detská topánka. Vedľa nej je rad odtlačkov vojenských čižiem.',
     exits: { juh: 'oaza' },
   },
   pust: {
@@ -54,7 +54,7 @@ export const world = {
   },
   sklad: {
     name: 'Sklad základne',
-    text: 'Sklad základne plný vecí, ktoré sa raz určite zídu. Presne takých, aké práve potrebuješ. Náhoda? V textovke nikdy.',
+    text: 'Na stene visí inventár dielne. Pod zoznamom chýbajúceho materiálu je podpísaná mechanická dielňa. Zoznam má štyri strany. Na poslednej chýba podpis.',
     exits: { vychod: 'tabor' },
   },
   velitel: {
@@ -69,7 +69,7 @@ export const world = {
   },
   chodba: {
     name: 'Úzka chodba',
-    text: 'Úzka chodba bunkra a na stene zašifrovaný nápis. Pri stene stojí skrinka s kombinačným zámkom.',
+    text: 'Pri skrinke visí poľný rozkaz so štyrmi obrázkami. Atrament ešte farbí prsty. Na toto ti bude užitočnejšia vojenská kódová kniha než štúdium staroveku.',
     exits: { zapad: 'vchod', vychod: 'oltar' },
   },
   oltar: {
@@ -83,13 +83,13 @@ export const world = {
     exits: { juh: 'oltar' },
   },
   prazdna: {
-    name: 'Prázdna miestnosť',
-    text: '„Prázdna miestnosť. Nemci a ich poriadok.“ Sú tu len stopy po debnách a vôňa strojového oleja. Cez stenu však počuť tlmené kroky a hlasy striedajúcej sa stráže.',
+    name: 'Sieň lodivodov',
+    text: 'Betón sa končí. V omietke rozoznávaš odtlačky mušlí a dávne značky lodivodov. Ktosi sa pokúšal otvoriť východné dvere výbušninou. Ty máš na to doktorát.',
     exits: { sever: 'vchod', juh: 'komorka', vychod: 'predhmlou' },
   },
   predhmlou: {
     name: 'Široká chodba',
-    text: '„Para, kostra a kód. Klasický nemecký poriadok.“ Široká chodba, z prasknutého potrubia syčí para. Pri stene rozpadlá kostra potápača a nad ňou vyrytý nápis 1V2J1Z1S. Kostra ti zjavne chcela niečo povedať.',
+    text: 'Za dverami vedie stará štôlňa k strojovni. Prasknutá rúra chrlí paru. Vedľa kostry v medenej prilbe je čerstvou kriedou napísané 1V2J1Z1S.',
     exits: { zapad: 'prazdna', vychod: 'hmla1' },
   },
   hmla1: {
@@ -99,12 +99,12 @@ export const world = {
   },
   hmla2: {
     name: 'Para',
-    text: 'Stále para. Keby tu bola mačka, bola by vlhká tiež.',
+    text: 'Na dlažbe nahmatáš dve ryhy. Hukot potrubia prehluší aj vlastný dych.',
     exits: { juh: 'hmla3', sever: 'hmla1', zapad: 'hmla2', vychod: 'hmla2' },
   },
   hmla3: {
     name: 'Para',
-    text: 'Para, para a zase para. Orientácia podľa syčania.',
+    text: 'Tretia ryha. Na stene sa pod prstami drobí soľ.',
     exits: { zapad: 'hmla4', sever: 'hmla2', juh: 'hmla3', vychod: 'hmla3' },
   },
   hmla4: {
@@ -119,7 +119,7 @@ export const world = {
   },
   komorka: {
     name: 'Malá komôrka',
-    text: 'Malá komôrka s potrubiami a ventilmi. A niečím kovovým pri strope, kam rukou nedosiahneš.',
+    text: 'Pri strope visí na slučke regulátor. Pod ním vidno na stene otlačok dlhej násady. Zjavne tu už raz niekto stál na špičkách.',
     exits: { sever: 'prazdna' },
   },
   hrobka: {
@@ -175,6 +175,7 @@ export function isPart(id: ItemId): id is Extract<ItemId, `diamant${number}`> {
   return id.startsWith('diamant')
 }
 export type Action =
+  | { type: 'answer'; puzzle: import('./puzzles').Puzzle; choice: number }
   | { type: 'go'; dir: Direction }
   | { type: 'use' | 'take' | 'examine'; id: Target }
   | { type: 'drop'; id: ItemId }

@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { act, isItem, visibleItems, type Action, type GameState, type ItemId } from '../game'
-import { buildMenu, codeMenu, message, needsCode, type Command, type Modal } from '../ui/menu'
+import { available } from '../game/puzzles'
+import {
+  challenge,
+  buildMenu,
+  codeMenu,
+  message,
+  needsCode,
+  type Command,
+  type Modal,
+} from '../ui/menu'
+import { journal } from '../game/journal'
 import { playFade } from './useFeedback'
 
 export function useTurn(game: GameState, commit: (next: GameState) => void) {
@@ -27,6 +37,12 @@ export function useTurn(game: GameState, commit: (next: GameState) => void) {
   }, [fadingIn])
 
   function choose(action: Action) {
+    if (action.type === 'go' && action.dir === 'vychod' && available(game, 'stone'))
+      return setModal(challenge('stone'))
+    if (action.type === 'use' && action.id === 'hasak' && available(game, 'pressure'))
+      return setModal(challenge('pressure'))
+    if (action.type === 'use' && action.id === 'radio' && available(game, 'signal'))
+      return setModal(challenge('signal'))
     if (needsCode(game, action)) {
       setModal(codeMenu())
       return
@@ -39,12 +55,15 @@ export function useTurn(game: GameState, commit: (next: GameState) => void) {
         setModal(null)
         setOut(id)
         playFade('out')
-        transfer.current = window.setTimeout(() => {
-          setOut(null)
-          commit(next)
-          setIn([id])
-          if (next.notice) setModal(message(next.notice, '', next.endModal))
-        }, 576)
+        transfer.current = window.setTimeout(
+          () => {
+            setOut(null)
+            commit(next)
+            setIn([id])
+            if (next.notice) setModal(message(next.notice, '', next.endModal))
+          },
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 576,
+        )
         return
       }
     }
@@ -80,6 +99,7 @@ export function useTurn(game: GameState, commit: (next: GameState) => void) {
     fadingIn,
     fadingOut,
     busy: !!(modal || followup || fadingOut),
+    notes: () => setModal(message(journal(game))),
     open: (kind: Command) => setModal(buildMenu(game, kind)),
   }
 }
