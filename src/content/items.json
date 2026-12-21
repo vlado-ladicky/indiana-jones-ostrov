@@ -1,0 +1,682 @@
+{
+  "whip": {
+    "name": "Bič",
+    "accusative": "bič",
+    "examine": [
+      {
+        "text": "Bič. Ten sa neodkladá. Nikdy."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "at": ["utilityRoom"],
+          "flags": {
+            "regulatorLowered": false
+          }
+        },
+        "text": "Bič praskne, regulátor peroxidu sa odtrhne od stropu a spadne na zem. Až teraz na ňom vidíš nápis „Nehádzať“.",
+        "set": {
+          "regulatorLowered": true
+        },
+        "deferScene": true
+      },
+      {
+        "when": {
+          "at": ["cargoHold", "cockpit"]
+        },
+        "text": "„Bič v padajúcom lietadle? Prásknuť ním môžeš, ale horizont sa tým nespomalí. Navrhujem padák. Len taký nápad.“"
+      },
+      {
+        "text": "„Bič tu nemá čo zraziť. Šetri si klasiku na správnu chvíľu, nie na predvádzanie.“"
+      }
+    ]
+  },
+  "parachute": {
+    "name": "Padák",
+    "accusative": "padák",
+    "examine": [
+      {
+        "when": {
+          "flags": {
+            "parachuteUsed": true
+          }
+        },
+        "text": "Použitý padák. Zachránil ti život a teraz je to len kopa látky, ktorá ťa ťahá k zemi. Doslova."
+      },
+      {
+        "text": "Padák. Ešte nepoužitý. Dúfaj, že to tak zostane čo najdlhšie."
+      }
+    ],
+    "status": [
+      {
+        "when": {
+          "flags": {
+            "parachuteUsed": true
+          }
+        },
+        "text": " (použitý)"
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "at": ["freeFall"]
+        },
+        "text": "Padák sa otvorí s trhnutím, ktoré ti pripomenie všetky hriechy. Zem sa spomalí. Žiješ.",
+        "set": {
+          "parachuteUsed": true
+        },
+        "moveTo": "beach",
+        "award": "scoreLand",
+        "silent": true
+      },
+      {
+        "when": {
+          "flags": {
+            "parachuteUsed": true
+          }
+        },
+        "text": "„Padák je použitý. Druhýkrát ťa nezachráni, aj keby si ho prosil. Polož ho a choď ďalej.“"
+      },
+      {
+        "text": "„Výborne. Otvoril si padák tu. Som zvedavý, čím budeš brzdiť, keď budeš padať naozaj – vlastným optimizmom? Padák je minutý, gratulujem.“",
+        "consume": "parachute"
+      }
+    ]
+  },
+  "uniform": {
+    "name": "nemecká uniforma",
+    "accusative": "nemeckú uniformu",
+    "status": [
+      {
+        "when": {
+          "wearingUniform": true
+        },
+        "text": " (oblečenú)"
+      }
+    ],
+    "onTake": {
+      "set": {
+        "uniformTaken": true
+      }
+    },
+    "onDrop": {
+      "wearingUniform": false
+    },
+    "examine": [
+      {
+        "when": {
+          "flags": {
+            "keyFound": false
+          },
+          "has": ["uniform"],
+          "spaceAvailable": true
+        },
+        "text": "Na podšívke je prišitá ceduľka z čistiarne. „Major Weiss. Opäť odstrániť soľ.“",
+        "give": "chestKey",
+        "followUp": "Vo vrecku uniformy je kľúč a predplatný lístok do plavárne. Ani raz necvaknutý.",
+        "set": {
+          "keyFound": true
+        }
+      },
+      {
+        "when": {
+          "flags": {
+            "keyFound": false
+          }
+        },
+        "text": "Na podšívke je prišitá ceduľka z čistiarne. „Major Weiss. Opäť odstrániť soľ.“",
+        "place": ["chestKey"],
+        "followUp": "Vo vrecku uniformy je kľúč a predplatný lístok do plavárne. Ani raz necvaknutý.",
+        "set": {
+          "keyFound": true
+        }
+      },
+      {
+        "text": "Uniforma. Kým si na ostrove, dôstojníkom sa oplatí zostať."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "wearingUniform": true
+        },
+        "text": "„Uniformu už máš oblečenú. Dvakrát dôstojníkom nebudeš, ani keby si sa veľmi snažil.“"
+      },
+      {
+        "text": "Uniforma ti sadne až podozrivo dobre. Teraz vyzeráš ako niekto, komu sa otvárajú brány.",
+        "wearingUniform": true,
+        "silent": true
+      }
+    ]
+  },
+  "chestKey": {
+    "name": "Kľúč",
+    "accusative": "kľúč",
+    "examine": [
+      {
+        "text": "Mosadzný kľúč. Na štítku stojí „Kajuta veliteľa“. Pod tým drobným písmom „Truhla“."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "flags": {
+            "chestOpen": true
+          }
+        },
+        "text": "„Kľúč už svoju truhlu otvoril. Druhú tu nemáme, skontroloval som.“"
+      },
+      {
+        "when": {
+          "at": ["commandersQuarters"]
+        },
+        "text": "Kľúč zapadne. V truhle je kódová kniha, zapaľovacia cievka a zložená mapa. Na nej lístok: „Jonesa priviesť živého. Východné dvere odolali aj druhej náloži. Na univerzite vraj učí, čo je na nich napísané.“ Tak preto ten sladký nápoj.",
+        "set": {
+          "chestOpen": true
+        },
+        "award": "scoreChest",
+        "place": ["codebook", "map", "ignitionCoil"]
+      },
+      {
+        "text": "„Kľúč tu nemá čo otvoriť. Truhla je inde a zámky sa samy nehlásia.“"
+      }
+    ]
+  },
+  "carBattery": {
+    "name": "automobilová batéria",
+    "accusative": "automobilovú batériu",
+    "examine": [
+      {
+        "text": "Autobatéria. Dvanásť voltov. Za rúčku sa dá prenášať. Asi tri metre pohodlne."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "flags": {
+            "pickupArranged": true
+          }
+        },
+        "text": "Batéria už rádiostanicu rozbehla. Viac od nej nechci, odviedla si svoje."
+      },
+      {
+        "text": "Batéria sama nič nerozbehne. Potrebuje rádiostanicu a dôvod."
+      }
+    ]
+  },
+  "shovel": {
+    "name": "Lopata",
+    "accusative": "lopatu",
+    "examine": [
+      {
+        "text": "Lopata. Na ostrove, kde sa kope pod palmami, sa lopata nikdy neoplatí zahodiť ďaleko."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "at": ["utilityRoom"],
+          "flags": {
+            "regulatorLowered": false
+          }
+        },
+        "text": "Obrátiš lopatu. Násadou nadvihneš slučku, regulátor ti spadne rovno do dlaní a odtiaľ rovno na zem.",
+        "set": {
+          "regulatorLowered": true
+        }
+      },
+      {
+        "when": {
+          "at": ["palmGrove"],
+          "flags": {
+            "entranceUncovered": true
+          }
+        },
+        "text": "Vchod je už odkrytý. Ďalšie kopanie by bolo len archeológia pre archeológiu."
+      },
+      {
+        "when": {
+          "at": ["palmGrove"]
+        },
+        "text": [
+          "Kopeš pod palmou a lopata narazí na kov. Za chvíľu je odkrytý núdzový vchod do bunkrov.",
+          {
+            "when": {
+              "flags": {
+                "mapRead": true
+              }
+            },
+            "text": " NOTAUSGANG, presne ako na mape."
+          },
+          {
+            "when": {
+              "flags": {
+                "mapRead": false
+              }
+            },
+            "text": " Niekto ho tu schoval veľmi dôkladne."
+          }
+        ],
+        "set": {
+          "entranceUncovered": true
+        },
+        "deferScene": true
+      },
+      {
+        "text": "„Tu kopať nebudeš. Podlaha bunkra si to neželá a ja tiež nie.“"
+      }
+    ]
+  },
+  "flashlight": {
+    "name": "Baterka",
+    "accusative": "baterku",
+    "status": [
+      {
+        "when": {
+          "flags": {
+            "flashlightOn": true
+          }
+        },
+        "text": " (svieti)"
+      },
+      {
+        "when": {
+          "flags": {
+            "flashlightDepleted": true
+          }
+        },
+        "text": " (vybitú)"
+      }
+    ],
+    "examine": [
+      {
+        "when": {
+          "flags": {
+            "flashlightDepleted": true
+          }
+        },
+        "text": "Pod remienkom vybitej baterky nájdeš kľučku dynama. Stačí ju znovu použiť."
+      },
+      {
+        "when": {
+          "flags": {
+            "flashlightOn": true
+          }
+        },
+        "text": "Baterka svieti, ale lúč už nie je najmladší. Vypínač sa zasekol – svieti ďalej, či chceš, alebo nie."
+      },
+      {
+        "text": "Baterka. V bunkroch je tma aj na poludnie, ale batéria v nej už dlho nevydrží. Vypínač drží len v jednej polohe: keď ju raz zapneš, svieti, kým neprestane. Svetlo je na krátku cestu, nie na prechádzku po základni."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "at": ["alcove"],
+          "flags": {
+            "valveTaken": false,
+            "flashlightDepleted": true
+          },
+          "offFloor": "pressureValve"
+        },
+        "text": "Vyklopíš kľučku dynama. Po polminúte máš svetlo a po prvý raz v živote aj pravidelný telocvik. V lúči sa zaleskne tlakový ventil.",
+        "recharge": true,
+        "place": ["pressureValve"],
+        "set": {
+          "valveRevealed": true,
+          "flashlightDepleted": false
+        }
+      },
+      {
+        "when": {
+          "flags": {
+            "flashlightDepleted": true
+          }
+        },
+        "text": "Vyklopíš kľučku dynama. Po polminúte máš svetlo a po prvý raz v živote aj pravidelný telocvik.",
+        "recharge": true,
+        "set": {
+          "flashlightDepleted": false
+        }
+      },
+      {
+        "when": {
+          "flags": {
+            "flashlightOn": true
+          }
+        },
+        "text": "Vypínač sa zasekol. Baterka svieti ďalej, či chceš, alebo nie – a batéria sa míňa."
+      },
+      {
+        "when": {
+          "at": ["alcove"],
+          "flags": {
+            "valveTaken": false
+          },
+          "offFloor": "pressureValve"
+        },
+        "text": "Zapneš baterku. Lúč je slabý a vypínač sa zasekol v polohe zapnuté. Svieti, kým batéria vydrží. V tme sa zaleskne tlakový ventil medzi pavučinami.",
+        "recharge": true,
+        "place": ["pressureValve"],
+        "set": {
+          "valveRevealed": true
+        }
+      },
+      {
+        "text": "Zapneš baterku. Lúč je slabý a vypínač sa zasekol v polohe zapnuté. Svieti, kým batéria vydrží.",
+        "recharge": true,
+        "silent": true
+      }
+    ]
+  },
+  "wrench": {
+    "name": "Hasák",
+    "accusative": "hasák",
+    "examine": [
+      {
+        "text": "Na čeľusti hasáka je modrá a červená farba. Do rukoväti niekto vyrazil písmeno L."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "at": ["engineRoom"],
+          "has": ["wrench"],
+          "flags": {
+            "rotorReleased": false,
+            "rotorTaken": false
+          }
+        },
+        "text": "Najskôr treba odistiť kryt rotora."
+      },
+      {
+        "text": "Hasák tu nemá čo povoliť. Zatiaľ."
+      }
+    ]
+  },
+  "radio": {
+    "name": "prenosná rádiostanica",
+    "accusative": "prenosnú rádiostanicu",
+    "examine": [
+      {
+        "text": "Prenosná rádiostanica. Na stupnici rozoznáš frekvenciu hliadky Delfín. Dve svorky, dvanásť voltov."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "flags": {
+            "pickupArranged": true
+          }
+        },
+        "text": "Delfín čaká o šiestej pri bielej bóji južne od útesu."
+      },
+      {
+        "when": {
+          "missing": ["carBattery"]
+        },
+        "text": "Rádiostanica bez batérie mlčí. Na svorkách zostali stopy po autobatérii."
+      },
+      {
+        "when": {
+          "flags": {
+            "mapRead": true
+          }
+        },
+        "text": "Hliadka žiada overenie spojenia."
+      },
+      {
+        "when": {
+          "flags": {
+            "patrolContacted": true
+          }
+        },
+        "text": "„Delfín počúva. Kým nepoznáte polohu, nevysielajte dlho. Zamerajú vás.“"
+      },
+      {
+        "text": "„Tu profesor Jones.“ Chvíľu počuť len šum. „Našli vás?“ „Bohužiaľ áno.“ Hliadka Delfín vie, že žiješ. Zostanú na príjme. Až zistíš polohu a spôsob úniku, ozvi sa znova. Potrebuješ mapu.",
+        "set": {
+          "patrolContacted": true
+        }
+      }
+    ]
+  },
+  "codebook": {
+    "name": "kódová kniha",
+    "accusative": "kódovú knihu",
+    "examine": [
+      {
+        "text": "Obrázkový kľúč k svetovým stranám. Na obálke pečiatka „Po prečítaní spáliť“. Väzba je azbestová."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "at": ["narrowCorridor"],
+          "flags": {
+            "lockerOpen": true
+          }
+        },
+        "text": "Skrinka je už otvorená."
+      },
+      {
+        "when": {
+          "at": ["narrowCorridor"]
+        },
+        "text": [
+          {
+            "when": {
+              "flags": {
+                "combinationKnown": true
+              }
+            },
+            "text": "Kódová kniha ponúka tri kombinácie. Preskúmaj skrinku a jednu zadaj."
+          },
+          {
+            "when": {
+              "flags": {
+                "combinationKnown": false
+              }
+            },
+            "text": "Kódová kniha sama nestačí. Najprv treba preskúmať nápis na stene."
+          }
+        ]
+      },
+      {
+        "text": "„Kódovú knihu čítaš, nepoužívaš ako páku. Zašifrovaný nápis je v úzkej chodbe.“"
+      }
+    ]
+  },
+  "map": {
+    "name": "Mapa",
+    "accusative": "mapu",
+    "use": [
+      {
+        "text": "Rozlož mapu cez Preskúmaj."
+      }
+    ],
+    "examine": [
+      {
+        "text": [
+          "VESPERA. Na civilných mapách je tu šíre more. Na vojenskej mape je pri palme NOTAUSGANG, v skalách dok s ponorkou a južne od útesu biela bója. Odpíšeš si súradnice. ",
+          {
+            "when": {
+              "flags": {
+                "pickupArranged": true
+              }
+            },
+            "text": "Delfín už vie, kde čakať."
+          },
+          {
+            "when": {
+              "flags": {
+                "pickupArranged": false,
+                "patrolContacted": true
+              }
+            },
+            "text": "Teraz zavolaj Delfínu znova."
+          },
+          {
+            "when": {
+              "flags": {
+                "pickupArranged": false,
+                "patrolContacted": false
+              }
+            },
+            "text": "Rádiom si môžeš dohodnúť vyzdvihnutie."
+          }
+        ],
+        "set": {
+          "mapRead": true
+        }
+      }
+    ]
+  },
+  "catalyst": {
+    "name": "katalyzátorová vložka",
+    "accusative": "katalyzátorovú vložku",
+    "examine": [
+      {
+        "text": "Katalyzátorová vložka. Malá, ťažká a zjavne dôležitá."
+      }
+    ],
+    "installationText": "Vložka zapadla. Ďalšie políčko na nákrese si odškrtneš mastným palcom.",
+    "onTake": {
+      "award": "scoreCatalyst"
+    }
+  },
+  "pressureValve": {
+    "name": "tlakový ventil",
+    "accusative": "tlakový ventil",
+    "examine": [
+      {
+        "text": "Tlakový ventil. Bez neho by turbína syčala na nesprávnych miestach."
+      }
+    ],
+    "installationText": "Ventil dosadne na tesnenie. Podľa nákresu má byť šípka hore. Otočíš ho.",
+    "onTake": {
+      "award": "scoreValve",
+      "set": {
+        "valveTaken": true
+      }
+    }
+  },
+  "turbineRotor": {
+    "name": "rotor turbíny",
+    "accusative": "rotor turbíny",
+    "installationText": "Rotor sa voľne pretáča. Spoza plechu počuješ tlmené kroky.",
+    "onTake": {
+      "award": "scoreRotor",
+      "set": {
+        "rotorTaken": true
+      }
+    },
+    "examine": [
+      {
+        "when": {
+          "flags": {
+            "rotorTaken": true
+          }
+        },
+        "text": "Rotor turbíny. Ťažký, mastný a presne taký, aký prototyp potrebuje."
+      },
+      {
+        "when": {
+          "has": ["turbineRotor"]
+        },
+        "text": "Rotor turbíny. Ťažký, mastný a presne taký, aký prototyp potrebuje."
+      },
+      {
+        "when": {
+          "flags": {
+            "rotorReleased": true
+          }
+        },
+        "text": "Rotor turbíny je povolený. Skrutky prehrali, hasák vyhral."
+      },
+      {
+        "text": "Rotor turbíny. Prišraubovaný tak dôkladne, akoby Nemci tušili, že príde archeológ."
+      }
+    ],
+    "preventTake": [
+      {
+        "when": {
+          "flags": {
+            "rotorReleased": false
+          },
+          "has": ["wrench"]
+        },
+        "text": "„Rotor je prišraubovaný. Rukou ho nepovolíš. Som zvedavý, načo nosíš hasák, keď ho nechceš použiť.“"
+      },
+      {
+        "when": {
+          "flags": {
+            "rotorReleased": false
+          }
+        },
+        "text": "„Rotor je prišraubovaný. Rukou ho nepovolíš. Chcelo by to hasák – ten zo skladu, ak si ho ešte nevidel.“"
+      }
+    ]
+  },
+  "regulator": {
+    "name": "regulátor peroxidu",
+    "accusative": "regulátor peroxidu",
+    "installationText": "Regulátor drží. V návode sa na tomto mieste končí záruka.",
+    "onTake": {
+      "award": "scoreRegulator",
+      "set": {
+        "regulatorTaken": true
+      }
+    },
+    "examine": [
+      {
+        "when": {
+          "has": ["regulator"]
+        },
+        "text": "Regulátor peroxidu. Dávkuje palivo, ktoré by radšej explodovalo."
+      },
+      {
+        "when": {
+          "flags": {
+            "regulatorLowered": true
+          }
+        },
+        "text": "Regulátor peroxidu leží na zemi pod prázdnou slučkou. Dávkuje palivo, ktoré by radšej explodovalo."
+      },
+      {
+        "text": "Regulátor peroxidu visí pri strope, kam rukou nedosiahneš. Dávkuje palivo, ktoré by radšej explodovalo."
+      }
+    ],
+    "preventTake": [
+      {
+        "when": {
+          "flags": {
+            "regulatorLowered": false
+          },
+          "has": ["whip"]
+        },
+        "text": "„Na súčiastku pri strope rukou nedosiahneš. Na slučke je miesto na hák.“"
+      },
+      {
+        "when": {
+          "flags": {
+            "regulatorLowered": false
+          }
+        },
+        "text": "„Na súčiastku pri strope rukou nedosiahneš. Na uvoľnenie slučky by stačila aj poriadne dlhá násada.“"
+      }
+    ]
+  },
+  "ignitionCoil": {
+    "name": "zapaľovacia cievka",
+    "accusative": "zapaľovaciu cievku",
+    "examine": [
+      {
+        "text": "Zapaľovacia cievka. Prvá súčiastka, ktorá ti povedala: toto musíš získať."
+      }
+    ],
+    "installationText": "Zapojíš cievku. Teraz už vieš, prečo si Lea na tento krok nakreslila rukavice."
+  }
+}

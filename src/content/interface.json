@@ -1,0 +1,34 @@
+{
+  "title": "INDIANA JONES",
+  "subtitle": "A OSTROV, KTORÝ NEEXISTUJE",
+  "coverAlt": "Žlté dvojmotorové lietadlo nad ostrovom uprostred Stredozemného mora.",
+  "intro": "Prebudíš sa v nákladnom priestore lietadla nad morom. Posádka zmizla, motory stoja a ostrov pod tebou na žiadnej mape neexistuje. Aspoň oficiálne.",
+  "play": "Začať hru",
+  "replay": "Hrať znovu",
+  "newsLabel": "Novinová správa o konci príbehu",
+  "newspaper": "STREDOMORSKÉ NOVINY",
+  "edition": "Stredomorie · mimoriadne vydanie · strana 5",
+  "win": "HRDINA SA VRÁTIL Z MORA",
+  "loss": "ZÁHADA NA OSTROVE, KTORÝ NEEXISTUJE",
+  "score": "Skóre:",
+  "actions": "Akcie",
+  "scene": "Popis situácie",
+  "seen": "Vidíš:",
+  "inventory": "Máš u seba:",
+  "emptyInventory": "nič u seba nemáš",
+  "message": "Správa",
+  "ok": "OK",
+  "commands": {
+    "go": "Choď",
+    "take": "Vezmi",
+    "drop": "Polož",
+    "examine": "Preskúmaj",
+    "use": "Použi"
+  },
+  "emptyMenu": {
+    "take": "„Tu nie je nič na vzatie. Som sklamaný, že ti to musím hovoriť.“",
+    "drop": "„Nenesieš nič, čo by sa dalo položiť. Ani bič. To je u teba nezvyčajné a trochu ma to desí.“",
+    "examine": "„Tu nie je nič na preskúmanie. Ani pavučina s ambíciami. Hľadal som.“",
+    "use": "„Nenesieš a nevidíš nič použiteľné. Ruky máš, ale tie ti do menu nedám.“"
+  }
+}

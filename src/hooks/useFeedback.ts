@@ -1,77 +1,73 @@
 import { useEffect, useRef } from 'react'
-import type { Modal } from '../ui/menu'
-import fadeInZvuk from '../assets/zvuky/fade-in.mp3'
-import fadeOutZvuk from '../assets/zvuky/fade-out.mp3'
-import modalZvuk from '../assets/zvuky/modal.mp3'
-import objavZvuk from '../assets/zvuky/objav.mp3'
-import uvodHudba from '../assets/zvuky/uvod.mp3'
-// Zvuky CC0 (Freesound: qubodup whoosh pack, GabrielAraujo pop-up/powerup), upravené na presné dĺžky;
-// animácie trvajú rovnako dlho ako paralelne bežiace zvuky.
-const prehrajZvuk = (url: string) => {
+import { modalKey, type Modal } from '../ui/menu'
+import fadeInSound from '../assets/sounds/fade-in.mp3'
+import fadeOutSound from '../assets/sounds/fade-out.mp3'
+import modalSound from '../assets/sounds/modal.mp3'
+import discoverySound from '../assets/sounds/discovery.mp3'
+import themeMusic from '../assets/sounds/theme.mp3'
+
+// CC0 sounds from the qubodup whoosh pack and GabrielAraujo on Freesound.
+function playSound (url: string) {
   try {
     const audio = new Audio(url)
     audio.play()?.catch(() => {})
   } catch {
-    /* Audio is optional. */
+    // Sound is optional on devices without audio support.
   }
 }
 
-export function playFade(phase: 'in' | 'out') {
-  prehrajZvuk(phase === 'in' ? fadeInZvuk : fadeOutZvuk)
+export function playFade (phase: 'in' | 'out') {
+  playSound(phase === 'in' ? fadeInSound : fadeOutSound)
 }
-export function useFeedback(hudbaMaHrat: boolean, modal: Modal | null) {
-  const hudbaRef = useRef<HTMLAudioElement | null>(null)
+
+function useThemeMusic (enabled: boolean) {
   useEffect(() => {
-    // Hudba na úvodnej aj koncovej (novinovej) obrazovke; prehliadač ju bez
-    // prvého ťuknutia nepustí, preto štartuje pri prvom dotyku/klávese.
-    // Vypne sa po Začať hru aj po Hrať znovu.
-    if (!hudbaMaHrat) {
-      hudbaRef.current?.pause()
-      hudbaRef.current = null
-      return
-    }
-    const start = () => {
-      if (!hudbaRef.current) {
-        const audio = new Audio(uvodHudba)
-        audio.loop = true
-        audio.volume = 0.7
-        hudbaRef.current = audio
-        // Ak prehliadač prehrávanie bez ťuknutia odmietne, uvoľni ref,
-        // aby to prvé ťuknutie mohlo skúsiť znova.
-        audio.play()?.catch(() => {
-          if (hudbaRef.current === audio) hudbaRef.current = null
-        })
-      }
+    if (!enabled) return
+    const music = new Audio(themeMusic)
+    music.loop = true
+    music.volume = 0.7
+
+    // Some browsers block autoplay until the first user gesture.
+    function start () {
+      if (music.paused) music.play()?.catch(() => {})
     }
     start()
     document.addEventListener('pointerdown', start)
     document.addEventListener('keydown', start)
     return () => {
-      hudbaRef.current?.pause()
-      hudbaRef.current = null
+      music.pause()
       document.removeEventListener('pointerdown', start)
       document.removeEventListener('keydown', start)
     }
-  }, [hudbaMaHrat])
-  const prevModalRef = useRef<string | null>(null)
+  }, [enabled])
+}
+
+function useModalSound (modal: Modal | null) {
+  const previous = useRef<string | null>(null)
   useEffect(() => {
-    // Zvuk pri otvorení každého modálu; objavné modály, ktoré sa otvárajú
-    // samy po krátkej pauze ako alerty, majú iný, výraznejší efekt.
-    const kluc = modal ? (modal.kind === 'menu' ? modal.title : modal.text) : null
-    if (modal && kluc !== prevModalRef.current)
-      prehrajZvuk(modal.kind === 'message' && modal.alert ? modalZvuk : objavZvuk)
-    prevModalRef.current = kluc
-  }, [modal])
-  useEffect(() => {
-    // Haptika: každé ťuknutie na tlačidlo, ikonu či položku menu zavibruje.
-    // Capture fáza – modál si kliky stopPropagation-uje, v bubble fáze by
-    // položky menu a OK tlačidlo k documentu nikdy nedorazili.
-    const onClick = (e: MouseEvent) => {
-      if (!(e.target instanceof Element)) return
-      const btn = e.target.closest?.('button')
-      if (btn && !btn.disabled) navigator.vibrate?.(20)
+    const key = modal && modalKey(modal)
+    if (modal && key !== previous.current) {
+      playSound(modal.kind === 'message' && modal.alert ? modalSound : discoverySound)
     }
-    document.addEventListener('click', onClick, true)
-    return () => document.removeEventListener('click', onClick, true)
+    previous.current = key
+  }, [modal])
+}
+
+function useButtonHaptics () {
+  useEffect(() => {
+    function vibrate (event: MouseEvent) {
+      if (!(event.target instanceof Element)) return
+      const button = event.target.closest('button')
+      if (button && !button.disabled) navigator.vibrate?.(20)
+    }
+    // Capture clicks before the dialog stops propagation.
+    document.addEventListener('click', vibrate, true)
+    return () => document.removeEventListener('click', vibrate, true)
   }, [])
+}
+
+export function useFeedback (playMusic: boolean, modal: Modal | null) {
+  useThemeMusic(playMusic)
+  useModalSound(modal)
+  useButtonHaptics()
 }

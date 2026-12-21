@@ -1,104 +1,94 @@
 import {
-  CODE_OPTIONS,
-  DIRS,
+  directionId,
+  settings,
+  specialCommands,
+  puzzles,
+  type Puzzle,
   OBJECTS,
   examineTargets,
-  itemAccLabel,
+  labeledItems,
   objectsHere,
   visibleItems,
   type GameState,
-  type Action,
+  type Action
 } from '../game'
+import { commands, emptyMenu } from '../content/interface.json'
 
 export type Command = 'go' | 'take' | 'drop' | 'examine' | 'use'
-import { puzzles, type Puzzle } from '../game/puzzles'
-export function challenge(id: Puzzle): Modal {
-  const p = puzzles[id]
+
+type Option = { label: string, action: Action }
+export type Modal =
+  | { kind: 'menu', title: string, options: Option[], clue?: string }
+  | { kind: 'message', text: string, followUp?: string, alert?: boolean }
+
+export function modalKey (modal: Modal) {
+  return modal.kind === 'menu' ? modal.title : modal.text
+}
+
+export function puzzleMenu (id: Puzzle): Modal {
+  const puzzle = puzzles[id]
   return {
     kind: 'menu',
-    title: p.title,
-    clue: p.clue,
-    options: p.options.map((label, choice) => ({
+    title: puzzle.title,
+    clue: puzzle.clue,
+    options: puzzle.options.map((label, choice) => ({
       label,
-      action: { type: 'answer', puzzle: id, choice },
-    })),
+      action: id === 'code' ? { type: 'code', id: label } : { type: 'answer', puzzle: id, choice }
+    }))
   }
 }
-export type Option = { label: string; action: Action }
-export type Modal =
-  | { kind: 'menu'; title: string; options: Option[]; clue?: string }
-  | { kind: 'message'; text: string; followup?: string; alert?: boolean }
-export function message(text: string, followup?: string, alert = false): Modal {
-  return { kind: 'message', text, followup, alert }
+
+export function message (text: string, followUp?: string, alert = false): Modal {
+  return { kind: 'message', text, followUp, alert }
 }
-function menu(title: string, options: Option[], empty?: string): Modal {
+
+function menu (title: string, options: Option[], empty?: string): Modal {
   if (!options.length && empty) return message(empty)
   return { kind: 'menu', title, options }
 }
-export function codeMenu(): Modal {
-  return {
-    kind: 'menu',
-    title: 'Kombinácia',
-    clue: 'Na rozkaze sú dva západy slnka, potom polárka a napokon svitanie. Kniha uvádza svetové strany. Počet rovnakých znakov píš pred písmeno.',
-    options: CODE_OPTIONS.map((id) => ({ label: id, action: { type: 'code', id } })),
-  }
-}
-export function needsCode(s: GameState, a: Action) {
-  return (
-    s.loc === 'chodba' &&
-    s.flags.kombinacia &&
-    !s.flags.skrinka &&
-    ((a.type === 'examine' && a.id === 'skrinka') ||
-      (a.type === 'use' && a.id === 'slovnik' && s.inventory.includes('slovnik')))
-  )
-}
-export function buildMenu(s: GameState, kind: Command): Modal {
-  const objects = objectsHere(s)
-  const floor = visibleItems(s).map((id) => ({ id, label: itemAccLabel(s, id) }))
-  const bag = s.inventory.map((id) => ({ id, label: itemAccLabel(s, id) }))
+
+export function buildMenu (game: GameState, kind: Command): Modal {
+  const objects = objectsHere(game)
+  const floor = labeledItems(game, visibleItems(game))
+  const inventory = labeledItems(game, game.inventory)
   switch (kind) {
     case 'go':
       return menu(
-        'Choď',
-        DIRS.map(([dir, label]) => ({ label, action: { type: kind, dir } })),
+        commands.go,
+        directionId.options.map((direction) => ({
+          label: settings.directions[direction].label,
+          action: { type: kind, direction }
+        }))
       )
     case 'take':
       return menu(
-        'Vezmi',
-        [...floor, ...objects.filter(({ id }) => 'takeMenu' in OBJECTS[id])].map(
-          ({ id, label }) => ({ label, action: { type: kind, id } }),
-        ),
-        '„Tu nie je nič na vzatie. Som sklamaný, že ti to musím hovoriť.“',
+        commands.take,
+        [...floor, ...objects.filter(({ id }) => OBJECTS[id].takeMenu)].map(({ id, label }) => ({
+          label,
+          action: { type: kind, id }
+        })),
+        emptyMenu.take
       )
     case 'drop':
       return menu(
-        'Polož',
-        bag.map(({ id, label }) => ({ label, action: { type: kind, id } })),
-        '„Nenesieš nič, čo by sa dalo položiť. Ani bič. To je u teba nezvyčajné a trochu ma to desí.“',
+        commands.drop,
+        inventory.map(({ id, label }) => ({ label, action: { type: kind, id } })),
+        emptyMenu.drop
       )
     case 'examine':
       return menu(
-        'Preskúmaj',
-        examineTargets(s).map(({ id, label }) => ({ label, action: { type: kind, id } })),
-        '„Tu nie je nič na preskúmanie. Ani pavučina s ambíciami. Hľadal som.“',
+        commands.examine,
+        examineTargets(game).map(({ id, label }) => ({ label, action: { type: kind, id } })),
+        emptyMenu.examine
       )
     case 'use': {
-      const options: Option[] = [...objects, ...floor, ...bag].map(({ id, label }) => ({
+      const options: Option[] = [...objects, ...floor, ...inventory].map(({ id, label }) => ({
         label,
-        action: { type: kind, id },
+        action: { type: kind, id }
       }))
 
-      if (s.loc === 'hrobka')
-        options.unshift(
-          s.flags.started
-            ? { label: 'Ponoriť sa', action: { type: 'dive' } }
-            : { label: 'Štart', action: { type: 'start' } },
-        )
-      return menu(
-        'Použi',
-        options,
-        '„Nenesieš a nevidíš nič použiteľné. Ruky máš, ale tie ti do menu nedám.“',
-      )
+      options.unshift(...specialCommands(game))
+      return menu(commands.use, options, emptyMenu.use)
     }
   }
 }

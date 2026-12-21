@@ -1,0 +1,220 @@
+{
+  "install": [
+    {
+      "when": {
+        "at": ["hangar"],
+        "partsRemaining": 1
+      },
+      "text": [
+        "Zapojíš posledný diel podľa Leinho nákresu. Kontrolka na veliteľovom stole sa práve rozsvietila. ",
+        {
+          "when": {
+            "flags": {
+              "alarmActive": true
+            }
+          },
+          "text": "Poplach už hučí a stráže sa blížia."
+        },
+        {
+          "when": {
+            "flags": {
+              "alarmActive": false
+            }
+          },
+          "text": "Vtom sa rozhučí poplach a stráže sa rozbehnú."
+        },
+        " „Teraz dolu cez poklop.“"
+      ],
+      "install": true,
+      "award": "scoreComplete",
+      "startAlarm": true
+    },
+    {
+      "when": {
+        "at": ["hangar"],
+        "partsRemaining": 2,
+        "flags": {
+          "pickupArranged": false
+        }
+      },
+      "text": [
+        "{part}",
+        " Pozor! Posledný diel spustí poplach. ",
+        {
+          "when": {
+            "flags": {
+              "patrolContacted": true
+            }
+          },
+          "text": "Delfín vie len to, že žiješ. "
+        },
+        {
+          "when": {
+            "flags": {
+              "mapRead": true
+            }
+          },
+          "text": "Ešte sa musíš ozvať rádiom."
+        },
+        {
+          "when": {
+            "flags": {
+              "mapRead": false
+            }
+          },
+          "text": "Preskúmaj mapu z truhly a dohodni si rádiom vyzdvihnutie."
+        }
+      ],
+      "install": true
+    },
+    {
+      "when": {
+        "at": ["hangar"]
+      },
+      "text": "{part}",
+      "install": true
+    },
+    {
+      "text": "„Súčiastku treba použiť v hangári pri prototype, nie tu. Tu je to len drahý kus kovu a tvoja nádej.“"
+    }
+  ],
+  "start": {
+    "label": "Štart",
+    "showWhen": {
+      "at": ["submarine"],
+      "flags": {
+        "engineStarted": false
+      }
+    },
+    "rules": [
+      {
+        "when": {
+          "at": ["submarine"],
+          "partsRemaining": 0,
+          "flags": {
+            "engineStarted": true
+          }
+        },
+        "text": "Turbína už beží. Teraz sa ponoriť."
+      },
+      {
+        "when": {
+          "at": ["submarine"],
+          "partsRemaining": 0
+        },
+        "text": [
+          "Stlačíš štart. Walterova turbína naskočí, prototyp sa zachveje a nad tebou poplach zosilnie.",
+          {
+            "when": {
+              "flags": {
+                "pickupArranged": true
+              }
+            },
+            "text": " Spojenci vedia, kde ťa čakať."
+          },
+          {
+            "when": {
+              "flags": {
+                "pickupArranged": false
+              },
+              "has": ["radio"]
+            },
+            "text": " Niečo ti chýba: nemáš dohodnuté vyzdvihnutie. Pred ponorom ešte môžeš zavolať z rádia."
+          },
+          {
+            "when": {
+              "flags": {
+                "pickupArranged": false
+              },
+              "missing": ["radio"]
+            },
+            "text": " Si bez vysielačky a nemáš dohodnuté vyzdvihnutie. Ponor bez spojenia znamená cestu naslepo."
+          }
+        ],
+        "set": {
+          "engineStarted": true
+        },
+        "startAlarm": true
+      },
+      {
+        "text": "Tu nie je čo štartovať."
+      }
+    ]
+  },
+  "dive": {
+    "label": "Ponoriť sa",
+    "showWhen": {
+      "at": ["submarine"],
+      "flags": {
+        "engineStarted": true
+      }
+    },
+    "rules": [
+      {
+        "when": {
+          "at": ["submarine"],
+          "flags": {
+            "engineStarted": true,
+            "pickupArranged": true
+          }
+        },
+        "text": [
+          "Pri bielej bóji dvakrát bliklo svetlo. ",
+          {
+            "when": {
+              "flags": {
+                "sealsOpened": true
+              }
+            },
+            "text": "Z ponorky vystúpil profesor v mokrej uniforme. Pod košeľou mal jediný suchý predmet. Matrika dokazuje, že na údajne neobývanom ostrove žilo stoosem ľudí. Úrad musel vrátiť Vesperu na mapy. Keď sme v utečeneckom tábore našli inžinierku Leu, mala jedinú otázku. „Kto vám dovolil poskladať mi tú ponorku?“"
+          },
+          {
+            "when": {
+              "flags": {
+                "sealsOpened": false
+              }
+            },
+            "text": "Posádka prevzala prototyp aj jeho nečakaného kapitána. Kam ostrov zmizol z máp, zostáva záhadou."
+          }
+        ],
+        "award": "scoreWin",
+        "ending": "win"
+      },
+      {
+        "when": {
+          "at": ["submarine"],
+          "flags": {
+            "engineStarted": true,
+            "patrolContacted": true
+          }
+        },
+        "text": "Hliadka Delfín čakala na druhé volanie. Vedeli, že profesor žije. Kde ho hľadať, sa už nikdy nedozvedeli. V lodnom denníku zostala pri jeho mene prázdna kolónka.",
+        "ending": "dead"
+      },
+      {
+        "when": {
+          "at": ["submarine"],
+          "flags": {
+            "engineStarted": true
+          },
+          "has": ["radio"]
+        },
+        "text": "Rybári vytiahli v sieti rádiostanicu. Bola naladená presne na frekvenciu hliadky. Technik ju vysušil, zapojil a po prvý raz sa z nej ozval Delfín.",
+        "ending": "dead"
+      },
+      {
+        "when": {
+          "at": ["submarine"],
+          "flags": {
+            "engineStarted": true
+          }
+        },
+        "text": "Palivo vystačilo presne po južný útes. Rybár tam o týždeň našiel prázdnu ponorku. V lodnom denníku bol jediný zápis. „Bója č. 14. Zatiaľ jediná, ktorá sa mi tu predstavila.“",
+        "ending": "dead"
+      },
+      {
+        "text": "Najprv treba prototyp naštartovať."
+      }
+    ]
+  }
+}
