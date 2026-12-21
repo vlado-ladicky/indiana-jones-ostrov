@@ -1,0 +1,110 @@
+{
+  "startLocation": "cargoHold",
+  "inventoryCapacity": 5,
+  "turnCost": { "regular": 1, "transfer": 0.5, "blockedMove": 0.5 },
+  "wearable": "uniform",
+  "itemsAt": {
+    "cargoHold": ["whip"],
+    "warehouse": ["shovel", "radio", "flashlight", "wrench"],
+    "engineRoom": ["turbineRotor"],
+    "utilityRoom": ["regulator"]
+  },
+  "hidden": {
+    "parachute": "seats",
+    "uniform": "palmTree",
+    "carBattery": "car"
+  },
+  "directions": {
+    "north": {
+      "label": "Sever",
+      "phrase": "na Severe"
+    },
+    "south": {
+      "label": "Juh",
+      "phrase": "na Juhu"
+    },
+    "east": {
+      "label": "Východ",
+      "phrase": "na Východe"
+    },
+    "west": {
+      "label": "Západ",
+      "phrase": "na Západe"
+    },
+    "up": {
+      "label": "Nahor",
+      "phrase": "Nahor"
+    },
+    "down": {
+      "label": "Nadol",
+      "phrase": "Nadol"
+    }
+  },
+  "points": {
+    "scoreLand": 10,
+    "scoreBase": 5,
+    "scoreChest": 10,
+    "scoreRadio": 10,
+    "scoreCatalyst": 10,
+    "scoreValve": 10,
+    "scoreRotor": 10,
+    "scoreRegulator": 10,
+    "scoreComplete": 15,
+    "scoreWin": 10
+  },
+  "actionLimit": {
+    "turns": 8,
+    "text": "Lietadlo to vzdalo skôr než ty a more si vzalo oboch."
+  },
+  "patrol": {
+    "steps": 120,
+    "text": "Vtom sa základňou rozhučí poplach. Obchôdzka našla stopy po archeológovi a stráže sa rozbehnú. Ak chceš ujsť, teraz.",
+    "warnings": [
+      {
+        "at": 93,
+        "text": "Z diaľky počuť striedanie stráží. Základňa nebude spať večne."
+      },
+      {
+        "at": 106,
+        "text": "Kroky obchôdzky sú bližšie než pred chvíľou. Blúdenie bez plánu sa začína predražovať."
+      },
+      {
+        "at": 116,
+        "text": "Niekde nad tebou sa otvárajú dvere a hlasy znejú podozrivo. Poplach visí vo vzduchu."
+      }
+    ]
+  },
+  "alarm": {
+    "steps": 10,
+    "text": "Poplach neutícha. Kroky stráží sú už za dverami a uniforma tentoraz nepomôže. Zajmú ťa skôr, než stihneš zmiznúť pod hladinou.",
+    "warnings": [
+      {
+        "at": 3,
+        "text": "Kroky stráží sa blížia."
+      },
+      {
+        "at": 2,
+        "text": "Kroky stráží sú už za dverami."
+      },
+      {
+        "at": 1,
+        "text": "Stráže už vchádzajú. Teraz alebo nikdy."
+      }
+    ]
+  },
+  "flashlight": {
+    "item": "flashlight",
+    "steps": 10,
+    "text": "Baterka zhasne. Vypínač cvakne naprázdno.",
+    "warnings": [
+      {
+        "at": 3,
+        "text": "Svetlo baterky citeľne slabne."
+      },
+      {
+        "at": 1,
+        "text": "Baterka už len bliká."
+      }
+    ]
+  }
+}

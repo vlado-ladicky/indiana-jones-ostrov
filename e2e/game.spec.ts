@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from '@playwright/test'
+
 const click = async (page: Page, name: string) => {
   await page.getByRole('button', { name, exact: true }).click()
 }
@@ -13,28 +14,29 @@ test('únik z lietadla a pristátie na ostrove', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Nákladný priestor' })).toBeVisible()
   await expect(
-    page.getByText(/Vidíš: bič, pilotnú kabínu na Severe, otvorený východ na Východe/),
+    page.getByText(/Vidíš: bič, pilotnú kabínu na Severe, otvorený východ na Východe/)
   ).toBeVisible()
   const layout = await page.evaluate(() => {
-    const r = (s: string) => document.querySelector(s)!.getBoundingClientRect().height
-    const rlh = parseFloat(getComputedStyle(document.documentElement).lineHeight)
+    const height = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect().height
     return {
-      h: document.documentElement.scrollHeight,
-      ih: window.innerHeight,
-      rlh,
-      scene: r('[data-testid=scene]'),
-      seen: r('[data-testid=seen]'),
-      inv: r('[data-testid=inventory]'),
-      icons: r('[data-testid=icons]'),
-      locFont: parseFloat(getComputedStyle(document.querySelector('[data-testid=loc]')!).fontSize),
+      documentHeight: document.documentElement.scrollHeight,
+      viewportHeight: window.innerHeight,
+      scene: height('[data-testid=scene]'),
+      seen: height('[data-testid=seen]'),
+      inventory: height('[data-testid=inventory]'),
+      icons: height('[data-testid=icons]'),
+      descriptionFont: parseFloat(
+        getComputedStyle(document.querySelector('[data-testid=description]')!).fontSize
+      )
     }
   })
-  expect(layout.h).toBeLessThanOrEqual(layout.ih)
+  expect(layout.documentHeight).toBeLessThanOrEqual(layout.viewportHeight)
   expect(layout.seen).toBe(96)
-  expect(layout.inv).toBe(96)
+  expect(layout.inventory).toBe(96)
   expect(layout.icons).toBe(64)
-  expect(layout.scene).toBeGreaterThan(layout.ih / 2)
-  expect(layout.locFont).toBeCloseTo(16, 1)
+  expect(layout.scene).toBeGreaterThan(layout.viewportHeight / 2)
+  expect(layout.descriptionFont).toBeCloseTo(16, 1)
   await expect(page.locator('[data-testid=scene] img')).toBeVisible()
   await click(page, 'Vezmi')
   await click(page, 'bič')
@@ -79,7 +81,7 @@ test('únik z lietadla a pristátie na ostrove', async ({ page }) => {
   await click(page, 'Vezmi')
   await click(page, 'nemeckú uniformu')
   await expect(page.locator('[data-testid=inventory]')).toContainText(
-    'Máš u seba: nemeckú uniformu, bič',
+    'Máš u seba: nemeckú uniformu, bič'
   )
   await expect(page.locator('[data-testid=inventory]')).not.toContainText('nemecká uniforma')
 })
@@ -130,15 +132,15 @@ test('klik počas vypisovania vo vzduchu bez padáka neotvorí menu nad koncom',
   await click(page, 'Východ')
   await expect(page.getByRole('heading', { name: 'Vzduch medzi oblakmi' })).toBeVisible()
   await click(page, 'Choď')
-  await expect(page.locator('[data-testid=loc]')).toContainText(
-    'Padák by sa zišiel práve teraz, nie o chvíľu.',
+  await expect(page.locator('[data-testid=description]')).toContainText(
+    'Padák by sa zišiel práve teraz, nie o chvíľu.'
   )
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByText(/STREDOMORSKÉ NOVINY/)).toBeVisible({ timeout: 6000 })
   await expect(page.getByText(/skok do hĺbky bez padáka/)).toBeVisible()
 })
 test('zajatie pri plote: najprv modál s dôvodom nad starou scénou, po OK opis a noviny', async ({
-  page,
+  page
 }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Začať hru' }).click()
@@ -166,7 +168,7 @@ test('zajatie pri plote: najprv modál s dôvodom nad starou scénou, po OK opis
   await click(page, 'Juh')
   await click(page, 'Choď')
   await click(page, 'Juh')
-  // modál s dôvodom nad palmovým hájom; opis plotu sa ešte nevypisuje
+  // Do not reveal the next room behind the capture dialog.
   await expect(page.getByText(/Zajmú ťa skôr/)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Palmový háj' })).toBeVisible()
   await ok(page)
@@ -178,8 +180,10 @@ test('Na nízkom displeji zostáva miesto na opis', async ({ page }) => {
   await page.setViewportSize({ width: 667, height: 375 })
   await page.goto('/')
   await click(page, 'Začať hru')
-  expect(await page.getByTestId('loc').evaluate((el) => el.clientHeight)).toBeGreaterThan(70)
-  await page.getByTestId('loc').click()
+  expect(await page.getByTestId('description').evaluate((el) => el.clientHeight)).toBeGreaterThan(
+    70
+  )
+  await page.getByTestId('description').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.setViewportSize({ width: 320, height: 568 })
   await expect(page.getByRole('button', { name: 'Preskúmaj' })).toBeInViewport()
@@ -195,8 +199,8 @@ test('Scénická ilustrácia je celá viditeľná aj na nízkom displeji', async
     await art.evaluate((img: HTMLImageElement) => ({
       width: img.naturalWidth,
       height: img.naturalHeight,
-      fit: getComputedStyle(img).objectFit,
-    })),
+      fit: getComputedStyle(img).objectFit
+    }))
   ).toEqual({ width: 900, height: 346, fit: 'contain' })
   expect(await art.evaluate((el) => el.clientHeight)).toBeGreaterThan(70)
   await expect(page.getByRole('heading', { name: 'Nákladný priestor' })).toBeInViewport()
@@ -207,7 +211,7 @@ test('kliknutie na opis dokončí vypisovanie bez vykonania ťahu', async ({ pag
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   await click(page, 'Začať hru')
-  const description = page.getByTestId('loc')
+  const description = page.getByTestId('description')
   const fullText = await description.getAttribute('aria-label')
   expect(fullText).toBeTruthy()
   expect(await description.locator('span').first().textContent()).not.toBe(fullText)
@@ -216,7 +220,7 @@ test('kliknutie na opis dokončí vypisovanie bez vykonania ťahu', async ({ pag
   await expect(description.locator('span').first()).toHaveText(fullText!)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(await page.evaluate(() => sessionStorage.getItem('indiana-jones-ostrov-hra-v2'))).toBe(
-    before,
+    before
   )
 })
 
@@ -225,7 +229,7 @@ for (const name of ['Choď', 'Vezmi', 'Polož', 'Preskúmaj', 'Použi']) {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/')
     await click(page, 'Začať hru')
-    const description = page.getByTestId('loc')
+    const description = page.getByTestId('description')
     const fullText = await description.getAttribute('aria-label')
     expect(fullText).toBeTruthy()
     expect(await description.locator('span').first().textContent()).not.toBe(fullText)

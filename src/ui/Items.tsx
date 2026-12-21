@@ -1,40 +1,36 @@
-import { visibleParts, itemAccLabel, emptyVisibleText, type GameState } from '../game'
-type Props = { game: GameState; fadingOut: string | null; fadingIn: string[] }
-export function Items({ game, fadingOut, fadingIn }: Props) {
-  const seen = visibleParts(game)
-  const bag = [...game.inventory].reverse().map((id) => ({ id, label: itemAccLabel(game, id) }))
-  function list(parts: typeof seen, empty: string) {
+import labels from '../content/interface.json'
+import { visibleParts, labeledItems, emptyVisibleText, type GameState } from '../game'
+
+type Props = { game: GameState, fadingOut: string | null, fadingIn: string[] }
+
+export function Items ({ game, fadingOut, fadingIn }: Props) {
+  const surroundings = visibleParts(game)
+  const inventory = labeledItems(game, game.inventory).reverse()
+
+  function animationFor (id: string) {
+    if (fadingOut === id) return 'animate-fade-out-item motion-reduce:animate-none'
+    if (fadingIn.includes(id)) return 'animate-fade-in-item motion-reduce:animate-none'
+    return ''
+  }
+
+  function list (parts: typeof surroundings, empty: string) {
     if (!parts.length) return empty
-    return parts.map(({ id, label }, i) => (
+    return parts.map(({ id, label }, index) => (
       <span key={id}>
-        {i > 0 ? ', ' : ''}
-        <span
-          className={
-            fadingOut === id
-              ? 'animate-fade-out-item motion-reduce:animate-none'
-              : fadingIn.includes(id)
-                ? 'animate-fade-in-item motion-reduce:animate-none'
-                : ''
-          }
-        >
-          {label}
-        </span>
+        {index > 0 ? ', ' : ''}
+        <span className={animationFor(id)}>{label}</span>
       </span>
     ))
   }
   return (
     <>
-      <p
-        data-testid="seen"
-        className="flex-none h-[min(96px,16dvh)] overflow-y-auto m-0 pt-2.5 text-[15px] leading-[1.4]"
-      >
-        <span className="text-seen font-bold">Vidíš:</span> {list(seen, emptyVisibleText(game))}
+      <p data-testid='seen' className='item-list pt-2.5'>
+        <span className='text-seen font-bold'>{labels.seen}</span>{' '}
+        {list(surroundings, emptyVisibleText(game))}
       </p>
-      <p
-        data-testid="inventory"
-        className="flex-none h-[min(96px,16dvh)] overflow-y-auto m-0 pt-2 text-[15px] leading-[1.4]"
-      >
-        <span className="text-inv font-bold">Máš u seba:</span> {list(bag, 'nič u seba nemáš')}
+      <p data-testid='inventory' className='item-list pt-2'>
+        <span className='text-inv font-bold'>{labels.inventory}</span>{' '}
+        {list(inventory, labels.emptyInventory)}
       </p>
     </>
   )

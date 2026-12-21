@@ -1,0 +1,135 @@
+{
+  "stone": {
+    "title": "Tri pečate prístavu",
+    "clue": "Pod vápnom spoznávaš písmo, ktorému si venoval dizertáciu. Číta sa sprava doľava. Zľava vidíš loď, vlnu a oko. V akom poradí zatlačíš pečate?",
+    "options": ["Loď · vlna · oko", "Oko · vlna · loď", "Vlna · oko · loď"],
+    "correct": 1,
+    "failure": "Za stenou niečo cvaklo. Oko na pravom okraji je vyhladené tisíckami palcov.",
+    "when": {
+      "at": ["navigatorsHall"],
+      "flags": {
+        "sealsOpened": false
+      }
+    },
+    "triggers": [
+      {
+        "type": "go",
+        "direction": "east"
+      }
+    ],
+    "success": {
+      "text": "Kamenné dvere sa odsunú. Na ich vnútornej strane je vytesaný plán plavebného kanála. Obkreslíš ho. Pri ústí čítaš meno Vespera. Práve po tomto priechode pod útesmi Nemci pátrali.",
+      "set": {
+        "sealsOpened": true
+      },
+      "followUp": "Z medzery medzi kameňmi vytiahneš obecnú matriku. Stoosem mien. Na predsádke je odkaz. „Ráno ide posledný transport. Odnes knihu na pevninu. Kým sú mená tu, môžu tvrdiť, že sme tu nikdy nežili. Lea.“ Zasunieš ju pod košeľu."
+    }
+  },
+  "pressure": {
+    "title": "Západka na rotore",
+    "clue": "Na viečku je vyrazené 4. Ručička stojí na 7. Modré koliesko uberie dva dieliky, červené pridá jeden. Po troch otočeniach západka skúsi otvoriť kryt.",
+    "options": ["Červené · modré · červené", "Tri modré", "Modré · červené · modré"],
+    "correct": 2,
+    "failure": "Ručička minula štvorku a pružina ju vrátila na sedmičku. Kryt zostal zatvorený.",
+    "when": {
+      "at": ["engineRoom"],
+      "has": ["wrench"],
+      "flags": {
+        "rotorReleased": false,
+        "rotorTaken": false
+      }
+    },
+    "triggers": [
+      {
+        "type": "use",
+        "id": "wrench"
+      }
+    ],
+    "success": {
+      "text": "Na štvorke západka odskočí. Hasákom uvoľníš dve skrutky. Za rotorom objavíš zavarený servisný prielez. Na ňom kriedou: „Zváračovi. Keď skončíte, vráťte mi, prosím, rebrík. L.“ Pod tým: „Ako?“",
+      "set": {
+        "rotorReleased": true
+      }
+    }
+  },
+  "signal": {
+    "title": "Overenie spojenia",
+    "clue": "Z prijímača znejú dva krátke tóny a jeden dlhý. Spomenieš si na dohodnutý postup pre overenie totožnosti. Zachovaj poradie, obráť dĺžku každého tónu.",
+    "options": ["Dlhý · dlhý · krátky", "Dlhý · krátky · krátky", "Krátky · krátky · dlhý"],
+    "correct": 0,
+    "failure": "„Neoverená stanica. Opakujte výzvu.“ Znova krátko, krátko, dlho.",
+    "when": {
+      "has": ["radio", "carBattery"],
+      "flags": {
+        "mapRead": true,
+        "pickupArranged": false
+      }
+    },
+    "triggers": [
+      {
+        "type": "use",
+        "id": "radio"
+      }
+    ],
+    "success": {
+      "text": [
+        {
+          "when": {
+            "flags": {
+              "patrolContacted": true
+            }
+          },
+          "text": "„Profesor! Ešte stále ste tam?“ „Zatiaľ mi nič iné nešlo.“ "
+        },
+        {
+          "when": {
+            "flags": {
+              "patrolContacted": false
+            }
+          },
+          "text": "„Tu hliadka Delfín. Počúvam.“ "
+        },
+        "Nadiktuješ zapísané súradnice južného útesu. „Prídem v ponorke. Dúfam.“ „Potvrdené. O šiestej pri bielej bóji. Dvakrát zablikáme.“"
+      ],
+      "set": {
+        "pickupArranged": true
+      },
+      "award": "scoreRadio"
+    }
+  },
+  "code": {
+    "title": "Kombinácia",
+    "clue": "Na rozkaze sú dva západy slnka, potom polárka a napokon svitanie. Kniha uvádza svetové strany. Počet rovnakých znakov píš pred písmeno.",
+    "options": ["1S2V1Z", "2V1Z1S", "2Z1S1V"],
+    "correct": 2,
+    "failure": "Zámok na {code} len urazene cvakne. Táto kombinácia to nie je – a čas beží.",
+    "unavailable": "Tu žiadna kombinácia nepomôže.",
+    "when": {
+      "at": ["narrowCorridor"],
+      "flags": {
+        "combinationKnown": true,
+        "lockerOpen": false
+      }
+    },
+    "triggers": [
+      {
+        "type": "examine",
+        "id": "locker"
+      },
+      {
+        "type": "use",
+        "id": "codebook",
+        "when": {
+          "has": ["codebook"]
+        }
+      }
+    ],
+    "success": {
+      "text": "Zámok cvakne na 2Z1S1V a skrinka sa otvorí. Vnútri je katalyzátorová vložka.",
+      "set": {
+        "lockerOpen": true
+      },
+      "place": ["catalyst"]
+    }
+  }
+}

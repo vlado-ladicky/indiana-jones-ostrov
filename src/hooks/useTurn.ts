@@ -1,103 +1,122 @@
-import { useEffect, useRef, useState } from 'react'
-import { act, isItem, visibleItems, type Action, type GameState, type ItemId } from '../game'
-import { available } from '../game/puzzles'
+import { useEffect, useState } from 'react'
 import {
-  challenge,
-  buildMenu,
-  codeMenu,
-  message,
-  needsCode,
-  type Command,
-  type Modal,
-} from '../ui/menu'
+  act,
+  challengeFor,
+  isItem,
+  visibleItems,
+  type Action,
+  type GameState,
+  type ItemId
+} from '../game'
+import { buildMenu, puzzleMenu, message, type Command, type Modal } from '../ui/menu'
+import { prefersReducedMotion } from '../ui/motion'
 import { playFade } from './useFeedback'
 
-export function useTurn(game: GameState, commit: (next: GameState) => void) {
-  const [modal, setModal] = useState<Modal | null>(null)
-  const [pending, setPending] = useState<GameState | null>(null)
-  const [fadingOut, setOut] = useState<ItemId | null>(null)
-  const [fadingIn, setIn] = useState<ItemId[]>([])
-  const [followup, setFollowup] = useState('')
-  const transfer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(transfer.current), [])
+const DISCOVERY_DELAY_MS = 300
+// Keep these in sync with the item animations in style.css and their sound effects.
+const FADE_OUT_MS = 576
+const FADE_IN_MS = 625
+
+type TurnPhase =
+  | { kind: 'idle' }
+  | { kind: 'dialog', modal: Modal, pending?: GameState }
+  | { kind: 'discovery', text: string, pending: GameState }
+  | { kind: 'transfer', item: ItemId, pending: GameState }
+
+function transferredItem (before: GameState, after: GameState, action: Action) {
+  if (action.type !== 'take' && action.type !== 'drop') return
+  const { id } = action
+  if (isItem(id) && before.inventory.includes(id) !== after.inventory.includes(id)) return id
+}
+
+function newlyRevealed (before: GameState, after: GameState) {
+  // Items already lying in the destination room should not animate as discoveries.
+  const known = new Set([
+    ...before.inventory,
+    ...visibleItems(before),
+    ...(before.itemsAt[after.location] ?? [])
+  ])
+  return [...after.inventory, ...visibleItems(after)].filter((id) => !known.has(id))
+}
+
+export function useTurn (game: GameState, commit: (next: GameState) => void) {
+  const [phase, setPhase] = useState<TurnPhase>({ kind: 'idle' })
+  const [fadingIn, setFadingIn] = useState<ItemId[]>([])
+
   useEffect(() => {
-    if (!followup) return
+    if (phase.kind !== 'discovery') return
     const timer = setTimeout(() => {
-      setModal(message(followup, '', true))
-      setFollowup('')
-    }, 300)
+      setPhase({ kind: 'dialog', modal: message(phase.text, '', true), pending: phase.pending })
+    }, DISCOVERY_DELAY_MS)
     return () => clearTimeout(timer)
-  }, [followup])
+  }, [phase])
+
+  useEffect(() => {
+    if (phase.kind !== 'transfer') return
+    const { item, pending } = phase
+    playFade('out')
+    const timer = setTimeout(
+      () => {
+        commit(pending)
+        setFadingIn([item])
+        const { notice, endModal } = pending
+        if (notice) setPhase({ kind: 'dialog', modal: message(notice, '', endModal) })
+        else setPhase({ kind: 'idle' })
+      },
+      prefersReducedMotion() ? 0 : FADE_OUT_MS
+    )
+    return () => clearTimeout(timer)
+  }, [phase, commit])
+
   useEffect(() => {
     if (!fadingIn.length) return
     playFade('in')
-    const timer = setTimeout(() => setIn([]), 625)
+    const timer = setTimeout(() => setFadingIn([]), FADE_IN_MS)
     return () => clearTimeout(timer)
   }, [fadingIn])
 
-  function choose(action: Action) {
-    if (action.type === 'go' && action.dir === 'vychod' && available(game, 'stone'))
-      return setModal(challenge('stone'))
-    if (action.type === 'use' && action.id === 'hasak' && available(game, 'pressure'))
-      return setModal(challenge('pressure'))
-    if (action.type === 'use' && action.id === 'radio' && available(game, 'signal'))
-      return setModal(challenge('signal'))
-    if (needsCode(game, action)) {
-      setModal(codeMenu())
-      return
-    }
+  function open (kind: Command) {
+    setPhase({ kind: 'dialog', modal: buildMenu(game, kind) })
+  }
+
+  function choose (action: Action) {
+    const puzzle = challengeFor(game, action)
+    if (puzzle) return setPhase({ kind: 'dialog', modal: puzzleMenu(puzzle) })
+
     const next = act(game, action)
-    const reason = next.endModal ? next.notice : next.message
-    if ((action.type === 'take' || action.type === 'drop') && isItem(action.id)) {
-      const id = action.id
-      if (game.inventory.includes(id) !== next.inventory.includes(id)) {
-        setModal(null)
-        setOut(id)
-        playFade('out')
-        transfer.current = window.setTimeout(
-          () => {
-            setOut(null)
-            commit(next)
-            setIn([id])
-            if (next.notice) setModal(message(next.notice, '', next.endModal))
-          },
-          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 576,
-        )
-        return
-      }
+    const item = transferredItem(game, next, action)
+    if (item) return setPhase({ kind: 'transfer', item, pending: next })
+
+    const text = next.endModal ? next.notice : next.message
+    if (text && !next.silent && (next.screen === 'game' || next.endModal)) {
+      const modal = message(text, next.followUp, next.deferScene)
+      return setPhase({ kind: 'dialog', modal, pending: next })
     }
-    // Keep the entire turn pending until the last discovery has been acknowledged.
-    if (reason && !next.silent && (next.screen === 'game' || next.endModal)) {
-      setPending(next)
-      setModal(message(reason, next.followup, next.deferScene))
-    } else {
-      commit(next)
-      setModal(null)
-    }
+    commit(next)
+    setPhase({ kind: 'idle' })
   }
-  function close() {
-    setModal(null)
-    if (modal?.kind === 'message' && modal.followup) {
-      setFollowup(modal.followup)
-      return
+
+  function close () {
+    if (phase.kind !== 'dialog') return
+    const { modal, pending } = phase
+    // A discovery can have two messages. Commit only after the last one closes.
+    if (pending && modal.kind === 'message' && modal.followUp) {
+      return setPhase({ kind: 'discovery', text: modal.followUp, pending })
     }
-    if (!pending) return
-    const known = new Set([
-      ...game.inventory,
-      ...visibleItems(game),
-      ...(game.itemsAt[pending.loc] ?? []),
-    ])
-    setIn([...pending.inventory, ...visibleItems(pending)].filter((id) => !known.has(id)))
-    commit(pending)
-    setPending(null)
+    if (pending) {
+      setFadingIn(newlyRevealed(game, pending))
+      commit(pending)
+    }
+    setPhase({ kind: 'idle' })
   }
+
   return {
-    modal,
-    choose,
-    close,
+    modal: phase.kind === 'dialog' ? phase.modal : null,
+    busy: phase.kind !== 'idle',
+    fadingOut: phase.kind === 'transfer' ? phase.item : null,
     fadingIn,
-    fadingOut,
-    busy: !!(modal || followup || fadingOut),
-    open: (kind: Command) => setModal(buildMenu(game, kind)),
+    open,
+    choose,
+    close
   }
 }

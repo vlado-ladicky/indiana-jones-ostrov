@@ -1,0 +1,888 @@
+{
+  "cargoHold": {
+    "name": "Nákladný priestor",
+    "text": "„Zatvorte niekto tie blbé dvere!“ Prebral si sa v nákladnom priestore malého dvojmotorového lietadla. Všade lietajú papiere a smeti a príšerne tu ťahá od dokorán otvorených dverí. Ale keď už je tu prievan, aspoň je tu ticho. Motory stoja, z jedného sa dymí a v pilotnej kabíne nikoho niet. Zlyhali, a pilot to zjavne vzal ako signál na odchod. Posledné, čo si pamätáš, je nápoj, ktorý chutil príliš sladko.",
+    "exits": {
+      "north": {
+        "to": "cockpit"
+      },
+      "east": {
+        "to": "freeFall",
+        "escape": true
+      }
+    },
+    "image": "cargoHold",
+    "exitName": "nákladný priestor",
+    "returnText": "Si naspäť v nákladnom priestore malého dvojmotorového lietadla. Všade lietajú papiere a smeti a príšerne tu ťahá od dokorán otvorených dverí. Motory stoja, z jedného sa dymí, v pilotnej kabíne nikoho niet a lietadlo padá. Východ je na východe.",
+    "limitedActions": true,
+    "descriptions": [
+      {
+        "when": {
+          "minActions": 6
+        },
+        "text": "{default} Lietadlo sa nakláňa čoraz viac a zem sa blíži. Už len chvíľa a vzdá to."
+      },
+      {
+        "when": {
+          "minActions": 4
+        },
+        "text": "{default} Lietadlo sa začína nakláňať a horizont stúpa. Veľa času ti neostáva."
+      }
+    ]
+  },
+  "cockpit": {
+    "name": "Pilotná kabína",
+    "text": "„To ticho sa mi nepáči.“ Na sedadle leží tvoj pas. V kolónke POVOLANIE niekto podčiarkol slovo archeológ. Dvakrát. Cez čelné sklo vidíš ostrovček. Na leteckej mape na tom mieste nie je ani bodka. More už vypĺňa polovicu okna.",
+    "exits": {
+      "south": {
+        "to": "cargoHold"
+      }
+    },
+    "image": "cockpit",
+    "exitName": "pilotnú kabínu",
+    "returnText": "Si naspäť v pilotnej kabíne. Cez čelné sklo vidíš pokojné modré more, ktoré znepokojujúco rýchlo zaberá čoraz viac z horizontu. Motory stoja, z jedného sa dymí a ostrovček sa blíži. Poponáhľaj sa.",
+    "limitedActions": true,
+    "descriptions": [
+      {
+        "when": {
+          "minActions": 6
+        },
+        "text": "{default} Lietadlo sa nakláňa čoraz viac a zem sa blíži. Už len chvíľa a vzdá to."
+      },
+      {
+        "when": {
+          "minActions": 4
+        },
+        "text": "{default} Lietadlo sa začína nakláňať a horizont stúpa. Veľa času ti neostáva."
+      }
+    ]
+  },
+  "freeFall": {
+    "name": "Vzduch medzi oblakmi",
+    "text": "„Klobúk mám. Bič mám. Plán nemám.“ Lietadlo sa bez teba vzďaľuje prekvapivo spokojne. Pod tebou je len more a na juhu malý ostrovček s palmou. Padák by sa zišiel práve teraz, nie o chvíľu.",
+    "exits": {},
+    "image": "freeFall",
+    "exitName": "otvorený východ",
+    "emptyText": "len oblaky a zem, ktorá sa blíži rýchlejšie, než by sa ti páčilo",
+    "alwaysShowEmptyText": true,
+    "autoMove": {
+      "when": {
+        "missing": ["parachute"]
+      },
+      "direction": "south"
+    },
+    "beforeMove": [
+      {
+        "when": {
+          "has": ["parachute"]
+        },
+        "text": "„Kam chceš ísť? Padáš. Jediný smer, ktorý ťa zachráni, je otvorený padák. Použi ho, kým je ešte čas.“"
+      },
+      {
+        "text": "Založil si nový športový odbor: skok do hĺbky bez padáka. Rekord je tvoj, aj keď len nakrátko.",
+        "ending": "crash"
+      }
+    ],
+    "descriptions": [
+      {
+        "text": [
+          "„",
+          {
+            "when": {
+              "has": ["whip", "parachute"]
+            },
+            "text": "Klobúk mám. Bič mám. Plán nemám."
+          },
+          {
+            "when": {
+              "has": ["parachute"],
+              "missing": ["whip"]
+            },
+            "text": "Klobúk mám. Bič nemám. Plán tiež nie."
+          },
+          {
+            "when": {
+              "has": ["whip"],
+              "missing": ["parachute"]
+            },
+            "text": "Klobúk mám. Bič mám. Padák nemám. To je problém."
+          },
+          {
+            "when": {
+              "missing": ["whip", "parachute"]
+            },
+            "text": "Klobúk mám. Bič nemám. Padák tiež nie. Plán zlyhal skôr, než začal."
+          },
+          "“ Lietadlo sa bez teba vzďaľuje prekvapivo spokojne. Pod tebou je len more a na juhu malý ostrovček s palmou. ",
+          {
+            "when": {
+              "has": ["parachute"]
+            },
+            "text": "Padák treba otvoriť práve teraz, nie o chvíľu."
+          },
+          {
+            "when": {
+              "missing": ["parachute"]
+            },
+            "text": "Padák by sa zišiel práve teraz, nie o chvíľu."
+          }
+        ]
+      }
+    ]
+  },
+  "beach": {
+    "name": "Pláž ostrovčeka",
+    "text": "„Žijem. To je dobrý začiatok dovolenky.“ Pristál si na piesočnej pláži malého ostrovčeka uprostred mora. Na juhu je palmový háj. V piesku leží detská topánka. Vedľa nej je rad odtlačkov vojenských čižiem.",
+    "exits": {
+      "south": {
+        "to": "palmGrove"
+      }
+    },
+    "image": "beach",
+    "exitName": "pláž",
+    "outdoors": true,
+    "returnText": "Si naspäť na piesočnej pláži ostrovčeka. Na juhu je palmový háj, inde len more.",
+    "beforeMove": [
+      {
+        "when": {
+          "has": ["parachute"],
+          "flags": {
+            "parachuteUsed": true
+          }
+        },
+        "text": "„Nikam. Ťaháš za sebou použitý padák ako svadobný závoj a ten sa zachytáva o všetko. Polož ho tu na pláži, ďalej ho nepotrebuješ. Ja počkám.“"
+      }
+    ]
+  },
+  "shoreline": {
+    "name": "Pláž ostrovčeka",
+    "text": "Pláž a more. Ostrovček je malý, takže blúdiť sa tu dá len veľmi krátko a veľmi dôstojne.",
+    "exits": {
+      "south": {
+        "to": "palmGrove"
+      },
+      "north": {
+        "to": "beach"
+      }
+    },
+    "image": "beach",
+    "exitName": "pláž",
+    "outdoors": true,
+    "beforeMove": [
+      {
+        "when": {
+          "has": ["parachute"],
+          "flags": {
+            "parachuteUsed": true
+          }
+        },
+        "text": "„Nikam. Ťaháš za sebou použitý padák ako svadobný závoj a ten sa zachytáva o všetko. Polož ho tu na pláži, ďalej ho nepotrebuješ. Ja počkám.“"
+      }
+    ]
+  },
+  "palmGrove": {
+    "name": "Palmový háj",
+    "text": "„Palma. Vždy je to palma.“ Palmový háj uprostred ostrovčeka. Jedna palma vyzerá, akoby pod ňou niekto niečo schoval. Za násypom na juhu plot, brána a strážna veža. Niekto tu niečo stráži.",
+    "exits": {
+      "north": {
+        "to": "beach"
+      },
+      "south": {
+        "to": "gate"
+      },
+      "down": {
+        "to": "bunkerEntrance",
+        "when": {
+          "flags": {
+            "entranceUncovered": true
+          }
+        },
+        "hideWhenLocked": true,
+        "lockedText": "Pod palmou tu zatiaľ žiadny vchod nevidno. Možno by pomohlo kopať.",
+        "onPass": [
+          {
+            "text": "Zostupuješ núdzovým vchodom do bunkrov.",
+            "silent": true
+          }
+        ]
+      }
+    },
+    "image": "palmGrove",
+    "exitName": "palmový háj",
+    "outdoors": true,
+    "returnText": "Si naspäť v palmovom háji uprostred ostrovčeka. Za násypom na juhu plot, brána a strážna veža.",
+    "descriptions": [
+      {
+        "when": {
+          "flags": {
+            "entranceUncovered": true
+          }
+        },
+        "text": [
+          {
+            "when": {
+              "returnVisit": true
+            },
+            "text": "Si naspäť v palmovom háji uprostred ostrovčeka. "
+          },
+          {
+            "when": {
+              "returnVisit": false
+            },
+            "text": "Palmový háj uprostred ostrovčeka. "
+          },
+          "Pod palmou je odkrytý núdzový vchod do bunkrov. Za násypom na juhu plot, brána a strážna veža."
+        ]
+      },
+      {
+        "when": {
+          "flags": {
+            "uniformTaken": true
+          }
+        },
+        "text": [
+          {
+            "when": {
+              "returnVisit": true
+            },
+            "text": "Si naspäť v palmovom háji uprostred ostrovčeka. "
+          },
+          {
+            "when": {
+              "returnVisit": false
+            },
+            "text": "Palmový háj uprostred ostrovčeka. "
+          },
+          {
+            "when": {
+              "onFloor": "uniform"
+            },
+            "text": "V tieni palmy leží uniforma, ktorú si tu nechal. Zem pod ňou vyzerá podozrivo mäkko."
+          },
+          {
+            "when": {
+              "offFloor": "uniform"
+            },
+            "text": "V tieni palmy už uniforma neleží a zem pod ňou vyzerá podozrivo mäkko."
+          },
+          " Za násypom na juhu plot, brána a strážna veža."
+        ]
+      }
+    ]
+  },
+  "gate": {
+    "name": "Plot z ostnatého drôtu",
+    "text": "Ostnatý drôt, brána a na veži vojak, ktorý vyzerá, že strieľa skôr, než sa pýta. Bez správneho oblečenia sem radšej nelez.",
+    "exits": {
+      "north": {
+        "to": "palmGrove"
+      },
+      "south": {
+        "to": "courtyard"
+      }
+    },
+    "image": "gate",
+    "exitName": "plot",
+    "outdoors": true,
+    "onEnter": [
+      {
+        "when": {
+          "wearingUniform": false
+        },
+        "text": "Vojak nečaká na vysvetlenie. Zajmú ťa skôr, než stihneš povedať svoje meno.",
+        "ending": "capture",
+        "clearGreeting": true
+      },
+      {
+        "greetings": [
+          "Vojak zasalutuje a otvorí bránu. Dôstojník je dôstojník, aj keď má pod čiapkou archeológa.",
+          "Vojak zasalutuje o niečo pomalšie. Buď je unavený, alebo ťa začína spoznávať. Brána sa otvára.",
+          "„Herr Offizier!“ Vojak salutuje a brána sa otvára. Tentoraz sa na teba pozrie o sekundu dlhšie.",
+          "Vojak zasalutuje zo zvyku. Brána sa otvára skôr, než stihne premýšľať, koľkokrát si už prešiel."
+        ],
+        "award": "scoreBase",
+        "silent": true
+      }
+    ],
+    "descriptions": [
+      {
+        "when": {
+          "wearingUniform": true,
+          "hasGreeting": true
+        },
+        "text": "{greeting} Ostnatý drôt, brána a strážna veža."
+      },
+      {
+        "when": {
+          "wearingUniform": true
+        },
+        "text": "Ostnatý drôt, brána a na veži vojak. V uniforme si preňho dôstojník, nie archeológ, takže brána sa otvára bez otázok."
+      }
+    ]
+  },
+  "courtyard": {
+    "name": "Dvor základne",
+    "text": "„Uniforma sedí. Tvár sa, že sem patríš, Indy.“ Dvor tajnej nemeckej ponorkovej základne. Z jedálne počuť hlasy, niekde za budovami pochodujú čižmy a staré nemecké auto čaká na dvore. Do bunkrov pod ostrovom sa odtiaľto dostať nedá – vchody sú zamknuté a strážené.",
+    "exits": {
+      "north": {
+        "to": "gate"
+      },
+      "west": {
+        "to": "warehouse"
+      },
+      "east": {
+        "to": "commandersQuarters"
+      }
+    },
+    "image": "courtyard",
+    "exitName": "dvor základne",
+    "outdoors": true,
+    "returnText": "Si naspäť na dvore tajnej nemeckej ponorkovej základne. Z jedálne počuť hlasy, za budovami pochodujú čižmy a staré nemecké auto čaká na dvore.",
+    "descriptions": [
+      {
+        "when": {
+          "flags": {
+            "alarmActive": true
+          }
+        },
+        "text": "Dvor základne zapĺňa poplach. Hlasy z jedálne zmĺkli a čižmy za budovami sa rozbehli. Uniforma ti teraz kúpi len pár sekúnd."
+      }
+    ]
+  },
+  "warehouse": {
+    "name": "Sklad základne",
+    "text": "Na stene visí inventár dielne. Pod zoznamom chýbajúceho materiálu je podpísaná mechanická dielňa. Zoznam má štyri strany. Na poslednej chýba podpis.",
+    "exits": {
+      "east": {
+        "to": "courtyard"
+      }
+    },
+    "image": "warehouse",
+    "exitName": "sklad",
+    "returnText": "Si naspäť v sklade základne. Veci, ktoré sa raz určite zídu, tu stále čakajú.",
+    "descriptions": [
+      {
+        "when": {
+          "emptyFloor": true
+        },
+        "text": "Sklad základne po tvojom nájazde. Zostali len police, prach a pocit, že tu niekto kradol veľmi systematicky."
+      }
+    ]
+  },
+  "commandersQuarters": {
+    "name": "Veliteľova kajuta",
+    "text": "„Veliteľ má vkus. A truhlu.“ Kajuta veliteľa základne. Ťažká okovaná truhla v rohu vyzerá, že skrýva presne to, čo hľadáš. Kľúč k nej bude niekde inde, samozrejme.",
+    "exits": {
+      "west": {
+        "to": "courtyard"
+      }
+    },
+    "image": "commandersQuarters",
+    "exitName": "veliteľovu kajutu",
+    "returnText": "Si naspäť v kajute veliteľa základne. Ťažká okovaná truhla v rohu je stále zamknutá a na stene visí rozpis stráží.",
+    "descriptions": [
+      {
+        "when": {
+          "flags": {
+            "chestOpen": true
+          }
+        },
+        "text": [
+          {
+            "when": {
+              "returnVisit": false
+            },
+            "text": "„Veliteľ má vkus. A otvorenú truhlu.“ "
+          },
+          "Kajuta veliteľa základne. Na stene visí rozpis stráží a veliteľ je, našťastie, niekde inde."
+        ]
+      },
+      {
+        "when": {
+          "returnVisit": false
+        },
+        "text": "{default} Na stene visí rozpis stráží."
+      }
+    ]
+  },
+  "bunkerEntrance": {
+    "name": "Núdzový vchod do bunkrov",
+    "text": "„Núdzový východ. Pre nich. Pre mňa vchod.“ Betón, vlhko a ticho, ktoré prerušuje len kvapkanie vody. Hore je palmový háj, ďalej chodby základne.",
+    "exits": {
+      "up": {
+        "to": "palmGrove"
+      },
+      "east": {
+        "to": "narrowCorridor"
+      },
+      "south": {
+        "to": "navigatorsHall"
+      }
+    },
+    "image": "bunkerEntrance",
+    "exitName": "núdzový vchod do bunkrov",
+    "returnText": "Si naspäť v núdzovom vchode do bunkrov. Betón, vlhko a kvapkanie vody. Hore je palmový háj."
+  },
+  "narrowCorridor": {
+    "name": "Úzka chodba",
+    "text": "Pri skrinke visí poľný rozkaz so štyrmi obrázkami. Atrament ešte farbí prsty. Na toto ti bude užitočnejšia vojenská kódová kniha než štúdium staroveku.",
+    "exits": {
+      "west": {
+        "to": "bunkerEntrance"
+      },
+      "east": {
+        "to": "hangar"
+      }
+    },
+    "image": "narrowCorridor",
+    "exitName": "úzku chodbu",
+    "descriptions": [
+      {
+        "when": {
+          "flags": {
+            "lockerOpen": true
+          }
+        },
+        "text": "Úzka chodba bunkra, zašifrovaný nápis na stene a otvorená kombinačná skrinka. Zámok už nikoho neprekvapí."
+      }
+    ]
+  },
+  "hangar": {
+    "name": "Hangár s prototypom",
+    "text": "V hangári stojí na stole hlavný diel prototypu malej ponorky s Walterovou turbínou.",
+    "exits": {
+      "west": {
+        "to": "narrowCorridor"
+      },
+      "north": {
+        "to": "alcove"
+      },
+      "down": {
+        "to": "submarine",
+        "when": {
+          "partsRemaining": 0
+        },
+        "hideWhenLocked": true,
+        "lockedText": "Prototyp je zatiaľ len konzerva. Ešte nie je kompletný.",
+        "onPass": [
+          {
+            "when": {
+              "flags": {
+                "engineStarted": true
+              }
+            },
+            "text": "Turbína už beží. Teraz sa ponoriť.",
+            "silent": true
+          },
+          {
+            "text": "Nastupuješ do prototypu. Walterova turbína čaká na štart.",
+            "silent": true
+          }
+        ]
+      }
+    },
+    "image": "hangar",
+    "exitName": "hangár s prototypom",
+    "descriptions": [
+      {
+        "when": {
+          "partsRemaining": 1,
+          "flags": {
+            "pickupArranged": false
+          }
+        },
+        "text": [
+          "Na nákrese zostalo posledné prázdne políčko. Za ním je červená značka sirény. Najprv si dohodni vyzdvihnutie. ",
+          {
+            "when": {
+              "flags": {
+                "mapRead": true
+              }
+            },
+            "text": "Zavolaj hliadke rádiom."
+          },
+          {
+            "when": {
+              "flags": {
+                "mapRead": false
+              }
+            },
+            "text": "Potrebuješ polohu z veliteľovej mapy."
+          }
+        ]
+      },
+      {
+        "when": {
+          "flags": {
+            "engineStarted": true
+          }
+        },
+        "text": "Turbína beží a prototyp čaká na ponorenie. Poklop je otvorený, poplach neutícha."
+      },
+      {
+        "when": {
+          "partsRemaining": 0
+        },
+        "text": "Prototyp je kompletný a Walterova turbína ticho syčí. Poplach už hučí po celej základni. Dolu vedie cesta do ponorky – a veľa času na obdivovanie nemáš."
+      },
+      {
+        "when": {
+          "installedParts": 0
+        },
+        "text": "Na vode sa kolíše malá ponorka s Walterovou turbínou. Na poklope nájdeš montážny nákres a zápis. „Dnes poslali do tlače mapy bez nášho ostrova. Zajtra nás odvezú. Rozobrala som pohon a päť dielov ukryla po základni. Kým ich nájdu, matrika zostane za pečaťami. Lea, strojná inžinierka.“ Severný výklenok je tmavý."
+      },
+      {
+        "text": "Prototyp ešte nie je kompletný. Na sever vedie úzky priechod za pavučinami. Pri poklope leží Lein nákres."
+      }
+    ]
+  },
+  "alcove": {
+    "name": "Výklenok",
+    "text": "Malý výklenok za pavučinami, taký tmavý, že v ňom bez svetla nič nenájdeš. Pavúky tu evidentne platia nájomné včas.",
+    "exits": {
+      "south": {
+        "to": "hangar"
+      }
+    },
+    "image": "alcove",
+    "exitName": "výklenok",
+    "onEnter": [
+      {
+        "when": {
+          "flags": {
+            "valveTaken": true
+          }
+        }
+      },
+      {
+        "when": {
+          "onFloor": "pressureValve"
+        }
+      },
+      {
+        "when": {
+          "flags": {
+            "flashlightOn": true
+          },
+          "nearby": "flashlight"
+        },
+        "text": "Lúč baterky zachytí tlakový ventil medzi pavučinami. „Vedel som, že tu niečo je.“",
+        "set": {
+          "valveRevealed": true
+        },
+        "place": ["pressureValve"]
+      },
+      {
+        "when": {
+          "flags": {
+            "flashlightDepleted": true
+          }
+        },
+        "text": "„Škoda, že mám vybitú baterku. V tejto tme by sa zišla presne teraz.“"
+      },
+      {
+        "when": {
+          "has": ["flashlight"]
+        },
+        "text": "„Niekde tu predsa musí byť niečo užitočné. Len keby tu tak bolo viac svetla...“"
+      },
+      {
+        "text": "Tma je tu taká hustá, že by sa dala krájať. Niečo tu možno je, len to nevidíš."
+      }
+    ],
+    "descriptions": [
+      {
+        "when": {
+          "onFloor": "pressureValve",
+          "flags": {
+            "flashlightOn": true
+          },
+          "nearby": "flashlight"
+        },
+        "text": "Lúč baterky pretne tmu a zachytí tlakový ventil medzi pavučinami. Presne taký, aký prototyp potrebuje."
+      },
+      {
+        "when": {
+          "onFloor": "pressureValve"
+        },
+        "text": "Tlakový ventil medzi pavučinami už poznáš. Presne taký, aký prototyp potrebuje."
+      },
+      {
+        "when": {
+          "flags": {
+            "valveTaken": true
+          }
+        },
+        "text": "Výklenok za pavučinami je už prázdny. Na stene zostal mastný obrys ventilu."
+      },
+      {
+        "when": {
+          "flags": {
+            "flashlightDepleted": true
+          }
+        },
+        "text": "Malý výklenok za pavučinami je čierny ako hrob. „Škoda, že mám vybitú baterku. Pod remienkom je kľučka. Skúsim ju použiť znova.“"
+      },
+      {
+        "when": {
+          "has": ["flashlight"]
+        },
+        "text": "Malý výklenok za pavučinami je čierny ako hrob. „Niekde tu predsa musí byť niečo užitočné. Len keby tu tak bolo viac svetla...“"
+      },
+      {
+        "text": "Malý výklenok za pavučinami, taký tmavý, že v ňom bez svetla nič nenájdeš. Na podlahe zaškrípe kov."
+      }
+    ]
+  },
+  "navigatorsHall": {
+    "name": "Sieň lodivodov",
+    "text": "Betón sa končí. V omietke rozoznávaš odtlačky mušlí a dávne značky lodivodov. Ktosi sa pokúšal otvoriť východné dvere výbušninou. Ty máš na to doktorát.",
+    "exits": {
+      "north": {
+        "to": "bunkerEntrance"
+      },
+      "south": {
+        "to": "utilityRoom"
+      },
+      "east": {
+        "to": "steamEntrance",
+        "when": {
+          "flags": {
+            "sealsOpened": true
+          }
+        },
+        "lockedText": "Kamenné dvere držia tri pečate. Písmo na nich poznáš."
+      }
+    },
+    "image": "navigatorsHall",
+    "exitName": "sieň lodivodov",
+    "descriptions": [
+      {
+        "when": {
+          "flags": {
+            "sealsOpened": true
+          }
+        },
+        "text": "V prachu je po matrike svetlý obdĺžnik. Na východe sú otvorené kamenné dvere. Na juhu počuješ kvapkanie."
+      }
+    ]
+  },
+  "steamEntrance": {
+    "name": "Široká chodba",
+    "text": "Za dverami vedie stará štôlňa k strojovni. Prasknutá rúra chrlí paru. Vedľa kostry v medenej prilbe je čerstvou kriedou napísané 1V2J1Z1S.",
+    "exits": {
+      "west": {
+        "to": "navigatorsHall"
+      },
+      "east": {
+        "to": "steam1"
+      }
+    },
+    "image": "steamEntrance",
+    "exitName": "širokú chodbu",
+    "emptyText": "len paru, ktorá sa tvári, že tu vôbec nie je",
+    "returnText": "Si naspäť v širokej chodbe. Z prasknutého potrubia syčí para, pri stene kostra potápača a nad ňou nápis 1V2J1Z1S."
+  },
+  "steam1": {
+    "name": "Para",
+    "text": "Para všade okolo. Nevidíš nič, len bielu tmu.",
+    "exits": {
+      "south": {
+        "to": "steam2"
+      },
+      "west": {
+        "to": "steamEntrance"
+      },
+      "north": {
+        "to": "steam1"
+      },
+      "east": {
+        "to": "steam1"
+      }
+    },
+    "image": "steam",
+    "emptyText": "len paru a vlastné zlé rozhodnutia",
+    "hideExits": true
+  },
+  "steam2": {
+    "name": "Para",
+    "text": "Na dlažbe nahmatáš dve ryhy. Hukot potrubia prehluší aj vlastný dych.",
+    "exits": {
+      "south": {
+        "to": "steam3"
+      },
+      "north": {
+        "to": "steam1"
+      },
+      "west": {
+        "to": "steam2"
+      },
+      "east": {
+        "to": "steam2"
+      }
+    },
+    "image": "steam",
+    "emptyText": "len paru. A ešte trochu pary, pre istotu",
+    "hideExits": true
+  },
+  "steam3": {
+    "name": "Para",
+    "text": "Tretia ryha. Na stene sa pod prstami drobí soľ.",
+    "exits": {
+      "west": {
+        "to": "steam4"
+      },
+      "north": {
+        "to": "steam2"
+      },
+      "south": {
+        "to": "steam3"
+      },
+      "east": {
+        "to": "steam3"
+      }
+    },
+    "image": "steam",
+    "emptyText": "len paru, v ktorej sa aj smer cíti osamelo",
+    "hideExits": true
+  },
+  "steam4": {
+    "name": "Para",
+    "text": "Para hustne a syčanie sa ozýva zo všetkých strán. Ešte jeden správny smer, alebo ďalšia biela tma.",
+    "exits": {
+      "north": {
+        "to": "engineRoom"
+      },
+      "east": {
+        "to": "steam3"
+      },
+      "west": {
+        "to": "steam4"
+      },
+      "south": {
+        "to": "steam4"
+      }
+    },
+    "image": "steam",
+    "emptyText": "len paru a nádej, že si nešiel v kruhu",
+    "hideExits": true
+  },
+  "engineRoom": {
+    "name": "Koniec chodby",
+    "text": "Koniec chodby. Jediná cesta vedie späť do pary, čo je presne taká správa, akú si nechcel počuť.",
+    "exits": {
+      "south": {
+        "to": "steam4"
+      }
+    },
+    "image": "engineRoom",
+    "exitName": "koniec chodby",
+    "emptyText": "len prázdne miesto po rotore a paru, ktorá si to tu ešte stále užíva",
+    "descriptions": [
+      {
+        "when": {
+          "onFloor": "turbineRotor",
+          "flags": {
+            "rotorReleased": true
+          }
+        },
+        "text": "Koniec chodby. Rotor turbíny leží povolený na zemi a čaká, kým ho vezmeš. Jediná cesta vedie späť do pary."
+      },
+      {
+        "when": {
+          "flags": {
+            "rotorTaken": true
+          }
+        },
+        "text": "Koniec chodby. Po rotore zostali len skrutky a mastný odtlačok. Jediná cesta vedie späť do pary."
+      },
+      {
+        "when": {
+          "flags": {
+            "rotorReleased": true
+          }
+        },
+        "text": "Koniec chodby. Rotor turbíny je povolený a čaká, kým ho vezmeš. Jediná cesta vedie späť do pary."
+      },
+      {
+        "text": "Koniec chodby. Rotor turbíny je pevne prišraubovaný k potrubiu. Rukou ho nepovolíš. Jediná cesta vedie späť do pary."
+      }
+    ]
+  },
+  "utilityRoom": {
+    "name": "Malá komôrka",
+    "text": "Pri strope visí na slučke regulátor. Pod ním vidno na stene otlačok dlhej násady. Zjavne tu už raz niekto stál na špičkách.",
+    "exits": {
+      "north": {
+        "to": "navigatorsHall"
+      }
+    },
+    "image": "utilityRoom",
+    "exitName": "malú komôrku",
+    "descriptions": [
+      {
+        "when": {
+          "onFloor": "regulator",
+          "flags": {
+            "regulatorLowered": true
+          }
+        },
+        "text": "Malá komôrka s potrubiami a ventilmi. Regulátor peroxidu leží na zemi pod prázdnou slučkou."
+      },
+      {
+        "when": {
+          "flags": {
+            "regulatorTaken": true
+          }
+        },
+        "text": "Malá komôrka s potrubiami a ventilmi. Pri strope už nič kovové nevisí."
+      }
+    ]
+  },
+  "submarine": {
+    "name": "Prototyp ponorky",
+    "text": "Prototyp je kompletný. Walterova turbína na peroxid vodíka, pohon nezávislý od vzduchu. Stačí naštartovať a zmiznúť pod hladinou.",
+    "exits": {
+      "up": {
+        "to": "hangar"
+      }
+    },
+    "image": "submarine",
+    "exitName": "prototyp ponorky",
+    "returnText": "Si naspäť v prototype ponorky. Walterova turbína čaká na štart a nad tebou hučí poplach.",
+    "warmLightWhen": {
+      "flags": {
+        "engineStarted": true
+      }
+    },
+    "descriptions": [
+      {
+        "when": {
+          "screen": "win"
+        },
+        "text": "Prototyp zmizol pod hladinou. Podľa starého plánu vedieš ponorku úzkym kanálom. Na hladine raz blikne svetlo. Čakáš. Druhý raz."
+      },
+      {
+        "when": {
+          "screen": "dead",
+          "endModal": false
+        },
+        "text": "Prototyp zmizol pod hladinou. Pri útese je tma. Nikto nevie, kde ťa hľadať."
+      },
+      {
+        "when": {
+          "endModal": true
+        },
+        "text": "Stráže ťa dostihli skôr, než si sa stihol ponoriť."
+      },
+      {
+        "when": {
+          "flags": {
+            "engineStarted": true
+          }
+        },
+        "text": "Walterova turbína beží a prototyp sa chveje ako kôň pred štartom. Nad tebou hučí poplach. Teraz sa ponoriť – alebo sa nechať chytiť v najrýchlejšej konzerve Stredozemného mora."
+      }
+    ]
+  }
+}

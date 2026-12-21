@@ -1,0 +1,340 @@
+{
+  "seats": {
+    "name": "Prázdne sedadlá",
+    "location": "cockpit",
+    "takeMenu": true,
+    "accusative": "prázdne sedadlá",
+    "take": "„Sedadlá si do inventára nedáš. Sú priskrutkované a ja odmietam niesť nábytok. Som rozprávač, nie sťahovák.“",
+    "examine": [
+      {
+        "when": {
+          "hidden": "parachute"
+        },
+        "text": "Na pilotovom sedadle je prázdny popruh. Spod vedľajšieho sedadla vykúka kus hodvábu.",
+        "reveal": "parachute",
+        "followUp": "Pod sedadlom kopilota si objavil padák. Na kontrolnom lístku je pečiatka s dnešným dátumom. Konečne niekto urobil svoju prácu."
+      },
+      {
+        "text": "Prázdne sedadlá. Pod pilotným padák nebol a kopilotov si už našiel. Viac prekvapení tu neskrývam."
+      }
+    ],
+    "use": [
+      {
+        "text": "„Posadiť sa? Teraz?!“ Z palubnej dosky odpadne tabuľka PRIPÚTAJTE SA."
+      }
+    ]
+  },
+  "palmTree": {
+    "name": "kokosová palma",
+    "location": "palmGrove",
+    "accusative": "kokosovú palmu",
+    "take": "„Palmu si nevezmeš. Je zakorenená a ja ti ju nebudem držať, kým ju vytrhneš.“",
+    "examine": [
+      {
+        "when": {
+          "hidden": "uniform"
+        },
+        "text": [
+          {
+            "when": {
+              "flags": {
+                "entranceUncovered": true
+              }
+            },
+            "text": "Kokosová palma. Pod ňou odkrytý núdzový vchod a v jej tieni už nič ďalšie neskrýva. Aspoň dúfam."
+          },
+          {
+            "when": {
+              "flags": {
+                "entranceUncovered": false
+              }
+            },
+            "text": "Kokosová palma. Na kokosy nedosiahneš, ale jej tieň vyzerá podozrivo upratane."
+          }
+        ],
+        "reveal": "uniform",
+        "followUp": "V tieni palmy leží nemecká dôstojnícka uniforma. Z mora sa ozve kýchnutie. Majiteľ si zrejme ešte zapláva."
+      },
+      {
+        "when": {
+          "flags": {
+            "entranceUncovered": true
+          }
+        },
+        "text": "Kokosová palma. Pod ňou odkrytý núdzový vchod a v jej tieni už nič ďalšie neskrýva. Aspoň dúfam."
+      },
+      {
+        "text": "Kokosová palma. Na kokosy nedosiahneš, ale jej tieň vyzerá podozrivo upratane."
+      }
+    ],
+    "use": [
+      {
+        "text": "Zatrasieš kmeňom. Vojak na veži sa pozrie na hodinky a zapíše si čas."
+      }
+    ]
+  },
+  "car": {
+    "name": "nemecké auto",
+    "location": "courtyard",
+    "accusative": "nemecké auto",
+    "take": "„Auto si do vrecka nedáš. Ani do inventára. A áno, Nemci by si to všimli, aj keby si sa tváril nenápadne.“",
+    "examine": [
+      {
+        "when": {
+          "hidden": "carBattery"
+        },
+        "text": "Starý Mercedes, ktorý už asi nikam nepôjde. Kufor však vyzerá použiteľne.",
+        "reveal": "carBattery",
+        "followUp": "V kufri je automobilová batéria. Auto nikam nepôjde, ale batéria ešte môže niečo rozbehnúť."
+      },
+      {
+        "text": "Starý Mercedes, ktorý už asi nikam nepôjde. Kufor však vyzerá použiteľne."
+      }
+    ],
+    "use": [
+      {
+        "text": "Na tachometri je 81 kilometrov. Cesta má dvesto metrov. Niekto tu má veľmi nudnú službu."
+      }
+    ]
+  },
+  "chest": {
+    "name": "ťažká okovaná truhla",
+    "location": "commandersQuarters",
+    "takeMenu": true,
+    "accusative": "ťažkú okovanú truhlu",
+    "take": "„Tá truhla sa volá ťažká z dobrého dôvodu. Vezmi si obsah, nie nábytok.“",
+    "examine": [
+      {
+        "when": {
+          "flags": {
+            "chestOpen": true
+          }
+        },
+        "text": "Truhla je otvorená."
+      },
+      {
+        "text": "Ťažká okovaná truhla. Zamknutá, samozrejme."
+      }
+    ],
+    "use": [
+      {
+        "text": "Skúsiš ju odtiahnuť, ale ani s ňou nehneš. Na spodku je štítok: Prenášajú štyria. Podpísaný jeden."
+      }
+    ]
+  },
+  "guardRoster": {
+    "name": "rozpis stráží",
+    "location": "commandersQuarters",
+    "takeMenu": true,
+    "accusative": "rozpis stráží",
+    "take": "„Rozpis je pripevnený na stene. Prečítaj si ho ako človek, nie ako zlodej kancelárskych potrieb.“",
+    "examine": [
+      {
+        "text": "Rozpis stráží: veliteľ je na inšpekcii, stráže sa striedajú a bunkre skontrolujú pri ďalšej obchôdzke. Inými slovami, základňa nebude spať večne – a po poplachu nebude čakať vôbec."
+      }
+    ],
+    "use": [
+      {
+        "text": "Rozpis stráží nie je páka. Prečítaj si ho – preskúmaním, ako slušný špión."
+      }
+    ]
+  },
+  "wallInscription": {
+    "name": "nápis na stene",
+    "location": "narrowCorridor",
+    "accusative": "nápis na stene",
+    "take": "„Nápis zo steny neodtrhneš. Je vyrytý. To je celá jeho osobnosť a ja ju rešpektujem.“",
+    "examine": [
+      {
+        "when": {
+          "has": ["codebook"]
+        },
+        "text": "Vojenská šifra. Kniha priraďuje obrázkom svetové strany. Na stene sú dva západy slnka, Polárka a svitanie. Pri skrinke nájdeš číselník.",
+        "set": {
+          "combinationKnown": true
+        }
+      },
+      {
+        "text": "Nápis je zašifrovaný. Bez kódovej knihy je to len pekná dekorácia."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "flags": {
+            "combinationKnown": true
+          }
+        },
+        "text": "„Nápis si už rozlúštil. Stláčať ho ako tlačidlo ti kombináciu nezadá – preskúmaj skrinku.“"
+      },
+      {
+        "text": "Nápis sa nedá stlačiť ako tlačidlo. Zašifrovaný text chce kódovú knihu, nie silu."
+      }
+    ]
+  },
+  "locker": {
+    "name": "kombinačná skrinka",
+    "location": "narrowCorridor",
+    "accusative": "kombinačnú skrinku",
+    "take": "„Skrinka je súčasť bunkra. Jej obsah je iná vec – ak otvoríš zámok, čo by som ti vrelo odporúčal.“",
+    "examine": [
+      {
+        "when": {
+          "flags": {
+            "lockerOpen": true
+          }
+        },
+        "text": "Skrinka je otvorená. Zámok už svoje povedal."
+      },
+      {
+        "when": {
+          "flags": {
+            "combinationKnown": true
+          }
+        },
+        "text": "Tri polohy zámku. Znaky z poľného rozkazu označujú svetové strany."
+      },
+      {
+        "text": "Skrinka s kombinačným zámkom. Kombináciu musí niekde písať, pravdepodobne zašifrovane."
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "flags": {
+            "lockerOpen": true
+          }
+        },
+        "text": "Skrinka je otvorená."
+      },
+      {
+        "when": {
+          "flags": {
+            "combinationKnown": true
+          }
+        },
+        "text": "Preskúmaj skrinku a zadaj kombináciu z kódovej knihy."
+      },
+      {
+        "text": "Skrinka má kombinačný zámok. Bez kombinácie je to len kovová krabica s ambíciami."
+      }
+    ]
+  },
+  "chalkMarks": {
+    "name": "nápis pri kostre",
+    "location": "steamEntrance",
+    "accusative": "nápis pri kostre",
+    "take": "„Nápis pri kostre si nevezmeš. Kostra by protestovala, keby mohla. Ja protestujem za ňu.“",
+    "examine": [
+      {
+        "text": "Na stene je kriedou 1V2J1Z1S. Pod tým drobným písmom: „Od kostry k rotoru. Po ceste späť všetko obráť. L.“ Odpíšeš si trasu."
+      }
+    ],
+    "use": [
+      {
+        "text": "Oprášiš kriedu z prstov. Radšej si nápis poriadne prezri."
+      }
+    ]
+  },
+  "guard": {
+    "name": "vojak na veži",
+    "location": "gate",
+    "accusative": "vojaka na veži",
+    "take": "„Vojaka si nevezmeš. Je na veži, má pušku a ja ti ho držať nebudem.“",
+    "examine": [
+      {
+        "when": {
+          "wearingUniform": true
+        },
+        "text": "Vojak na veži salutuje a tvári sa, že dôstojníkov pozná od pohľadu. Nechaj ho pri tom."
+      },
+      {
+        "text": "Vojak na veži s puškou. Vyzerá, že strieľa skôr, než sa pýta. Bez uniformy sa k nemu radšej nepribližuj."
+      }
+    ],
+    "use": [
+      {
+        "text": "„Vojak! Ako sa odtiaľto dostanem?“ „Po skončení služby, pán kapitán.“"
+      }
+    ]
+  },
+  "prototype": {
+    "name": "prototyp ponorky",
+    "location": "hangar",
+    "accusative": "prototyp ponorky",
+    "take": "„Prototyp si nevezmeš. Je to ponorka, nie suvenír. Nastúpiť do nej môžeš, keď bude kompletná.“",
+    "examine": [
+      {
+        "text": [
+          {
+            "when": {
+              "flags": {
+                "engineStarted": true
+              }
+            },
+            "text": "Walterova turbína už beží. Nastúp a ponor sa."
+          },
+          {
+            "when": {
+              "flags": {
+                "engineStarted": false
+              },
+              "partsRemaining": 0
+            },
+            "text": "Prototyp je kompletný. Walterova turbína čaká na štart a cesta dolu do ponorky je otvorená."
+          },
+          {
+            "when": {
+              "flags": {
+                "engineStarted": false
+              },
+              "incomplete": true
+            },
+            "text": "Lein nákres ukazuje päť lôžok. Vložka, ventil, rotor, regulátor a cievka. Červená linka spája posledný kontakt so sirénou."
+          },
+          " Palivo vystačí len po južný útes. Po zatvorení oceľového poklopu sa už nikam nedovoláš.",
+          {
+            "when": {
+              "flags": {
+                "pickupArranged": true
+              }
+            },
+            "text": " Spojenci vedia, kde ťa čakať."
+          },
+          {
+            "when": {
+              "has": ["radio"],
+              "flags": {
+                "pickupArranged": false
+              }
+            },
+            "text": " „Ešte pred odplávaním musím rádiom dohodnúť so spojencami vyzdvihnutie, inak ma na mori nikto nenájde.“"
+          },
+          {
+            "when": {
+              "missing": ["radio"],
+              "flags": {
+                "pickupArranged": false
+              }
+            },
+            "text": " „A pred odplávaním treba rádiom dohodnúť so spojencami vyzdvihnutie, inak ma na mori nikto nenájde.“"
+          }
+        ]
+      }
+    ],
+    "use": [
+      {
+        "when": {
+          "partsRemaining": 0
+        },
+        "text": "„Prototyp je kompletný. Choď dolu a naštartuj ho, nie ho hladkaj.“"
+      },
+      {
+        "text": "„Prototyp ešte nie je kompletný. Použiť ho teraz znamená sedieť v konzerve a dúfať.“"
+      }
+    ],
+    "hideWhen": {
+      "partsRemaining": 0
+    }
+  }
+}

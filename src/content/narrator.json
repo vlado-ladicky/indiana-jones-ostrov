@@ -1,0 +1,106 @@
+{
+  "blockedMoves": [
+    {
+      "when": {
+        "at": ["cargoHold", "cockpit"],
+        "direction": "down"
+      },
+      "text": "„Nadol? Som zvedavý, ako chceš ísť dolu cez podlahu lietadla. Dolu sa padá – a na to je tu východ na východe, keď budeš pripravený. Ak vôbec budeš.“"
+    },
+    {
+      "when": {
+        "at": ["cargoHold", "cockpit"],
+        "direction": "up"
+      },
+      "text": "„Nahor? Tam je strop. Strop je z kovu, ty si z mäsa. Som zvedavý, ktorý z vás dvoch to vzdá prvý.“"
+    },
+    {
+      "when": {
+        "at": ["cockpit"],
+        "direction": "north"
+      },
+      "text": "„Na sever? Tam je čelné sklo. Som zvedavý, či si si ho pomýlil s dverami, alebo len skúšaš, koľko toho vydržím.“"
+    },
+    {
+      "when": {
+        "at": ["cargoHold", "cockpit"],
+        "direction": "west"
+      },
+      "text": "„Na západ je stena lietadla. Ak ňou prejdeš, napíšem o tebe knihu. Zatiaľ ňou neprejdeš.“"
+    },
+    {
+      "when": {
+        "at": ["cargoHold", "cockpit"]
+      },
+      "text": "„Tým smerom v lietadle nič nie je. Okrem pádu. A ten sa blíži aj bez tvojej pomoci, ver mi.“"
+    },
+    {
+      "when": {
+        "at": ["beach", "palmGrove"],
+        "direction": "up"
+      },
+      "text": "„Nahor? Tam je len obloha a palmove lístie. Lietadlo už odišlo, ak si si nevšimol.“"
+    },
+    {
+      "when": {
+        "at": ["beach", "palmGrove"],
+        "direction": "down"
+      },
+      "text": "„Nadol je piesok. Kopanie nechaj na lopatu, nie na nohy.“"
+    },
+    {
+      "when": {
+        "at": ["beach", "palmGrove"]
+      },
+      "text": "„Tým smerom je len more. Som zvedavý, či chceš plávať, alebo si len zabudol, ako si sem prišiel.“"
+    },
+    {
+      "when": {
+        "at": ["courtyard", "gate"],
+        "direction": "up"
+      },
+      "text": "„Nahor? Si vonku. Tam je obloha, nie strop. A lietať nevieš, overil som si to pri pristátí.“"
+    },
+    {
+      "when": {
+        "at": ["courtyard", "gate"],
+        "direction": "down"
+      },
+      "text": "„Nadol je zem dvora. Bunkre sú síce pod ostrovom, ale tadiaľto sa do nich neprekopeš.“"
+    },
+    {
+      "when": {
+        "at": ["gate"]
+      },
+      "text": "„Ostnatý drôt nie je skratka, je to plot a stráži ho vojak. Neverím, že ti to musím vysvetľovať ja.“"
+    },
+    {
+      "when": {
+        "direction": "up"
+      },
+      "text": "„Nahor? Strop je betónový, tvoja hlava nie. Som zvedavý, ako dlho ti potrvá, kým na to prídeš sám.“"
+    },
+    {
+      "when": {
+        "direction": "down"
+      },
+      "text": "„Nadol tu cesta nevedie. Podlaha je pod tebou a drží. Na rozdiel od mojich nervov.“"
+    }
+  ],
+  "deadEnds": [
+    "Betón. Na druhej strane niekto zaklopal naspäť.",
+    "Slepý koniec.",
+    "Skúsiš zatlačiť. V dlani ti zostane kúsok omietky.",
+    "Žiadny priechod."
+  ],
+  "unseen": "„To tu nevidíš. Vymyslel si si to, alebo si len skúšal, či si všimnem?“",
+  "absentObject": "To tu nevidíš.",
+  "inventoryFull": "„Viac neunesieš. Niečo odlož – a pamätaj si kam, lebo ja ti to pripomínať nebudem.“",
+  "notCarried": "To nenesieš.",
+  "cannotUse": "„To nenesieš. Najprv si to vezmi, potom sa hraj na odborníka.“",
+  "taken": "Vzal si {item}.",
+  "dropped": "Položil si {item}.",
+  "emptyScene": "nič, čo by stálo za pozornosť",
+  "deathReport": " V Stredozemnom mori sa našli len trosky a klobúk, ktorý odmietol vysvetliť, čo sa stalo. Zaslúžená dovolenka sa ruší.",
+  "captureReport": " Oficiálne sa to nestalo: ostrov neexistuje, špión neexistuje a táto správa vlastne tiež nie."
+}

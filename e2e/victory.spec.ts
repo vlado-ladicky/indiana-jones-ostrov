@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+
 test('celý príbeh cez mobilné menu vrátane obnovenia stránky', async ({ page }) => {
   test.setTimeout(120000)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -13,7 +14,7 @@ test('celý príbeh cez mobilné menu vrátane obnovenia stránky', async ({ pag
     async () => {
       await ok.click()
     },
-    { noWaitAfter: true },
+    { noWaitAfter: true }
   )
   const route = [
     ['Vezmi', 'bič'],
@@ -117,7 +118,7 @@ test('celý príbeh cez mobilné menu vrátane obnovenia stránky', async ({ pag
     ['Použi', 'regulátor peroxidu'],
     ['Choď', 'Nadol'],
     ['Použi', 'Štart'],
-    ['Použi', 'Ponoriť sa'],
+    ['Použi', 'Ponoriť sa']
   ] as const
   for (const commands of route) {
     for (const command of commands) await press(command)
